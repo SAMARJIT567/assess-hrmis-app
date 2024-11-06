@@ -4,6 +4,7 @@ import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/routes/routes.dart';
 import 'package:dio/dio.dart';
+import 'package:pretty_logger/pretty_logger.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,17 +46,37 @@ class _LoginScreenState extends State<LoginScreen> {
           });
 
           // Navigate to the home screen
-          Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+          Helper.navigateWithFadeTransition(context, AppRoutes.home, null);
         } else {
           // Handle error response
           setState(() {
             apiStatus = ApiCallStatus.error;
           });
         }
-      } on DioException catch (e) {
+      } on DioException catch (error) {
         // Handle Dio exceptions
+        String errorMessage = 'An error occurred';
+
+        switch (error.type) {
+          case DioExceptionType.connectionError:
+            apiStatus = ApiCallStatus.error;
+            showCustomSnackBar(context, errorMessage, false);
+            break;
+          case DioExceptionType.badResponse:
+            apiStatus = ApiCallStatus.empty;
+            errorMessage = "Invalid Credentials";
+            showCustomSnackBar(context, errorMessage, false);
+            break;
+          case DioExceptionType.connectionTimeout:
+            apiStatus = ApiCallStatus.networkError;
+            showCustomSnackBar(context, errorMessage, false);
+            break;
+          default:
+            apiStatus = ApiCallStatus.error;
+            showCustomSnackBar(context, errorMessage, false);
+        }
         setState(() {
-          apiStatus = ApiCallStatus.error;
+          apiStatus = ApiCallStatus.success;
         });
       }
     }
