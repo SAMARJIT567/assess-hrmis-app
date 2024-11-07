@@ -6,6 +6,7 @@ import 'package:gmda_hr/screens/screens.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/widgets/user_info_card.dart';
 import 'package:provider/provider.dart';
+import 'package:gmda_hr/routes/routes.dart';
 
 class HomeScreen extends StatelessWidget {
   final User? initialUser;
@@ -164,8 +165,43 @@ class _HomeScreenContent extends StatelessWidget {
             title: 'Email',
             value: user.email,
           ),
+          const SizedBox(height: 24),
+          _buildQuickActions(context),
         ],
       ),
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Quick Actions',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          elevation: 0,
+          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+          child: ListTile(
+            leading: Icon(
+              Icons.event_available_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: const Text('Leave Management'),
+            subtitle: const Text('Apply for leave or check status'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Helper.navigateWithFadeTransition(
+              context,
+              AppRoutes.leave,
+              null,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

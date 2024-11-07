@@ -78,7 +78,10 @@ class _LoginScreenContent extends StatelessWidget {
   Widget _buildLoginCard(BuildContext context, LoginController controller) {
     return Card(
       elevation: 0,
-      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+      color: Theme.of(context)
+          .colorScheme
+          .surfaceContainerHighest
+          .withOpacity(0.3),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

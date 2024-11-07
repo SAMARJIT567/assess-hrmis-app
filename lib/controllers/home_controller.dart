@@ -3,6 +3,7 @@ import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class HomeController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -64,7 +65,8 @@ class HomeController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await ApiBaseHelper.post('logout', {});
+      final response = await ApiBaseHelper.post(
+          '${dotenv.env['AUTH_APP']}${dotenv.env['LOGOUT']}', {});
 
       if (response.statusCode == 200) {
         String successMessage =

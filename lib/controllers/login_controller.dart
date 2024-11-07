@@ -3,6 +3,7 @@ import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class LoginController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.success;
@@ -32,7 +33,7 @@ class LoginController extends ChangeNotifier {
 
     try {
       final response = await ApiBaseHelper.post(
-        'login',
+        '${dotenv.env['AUTH_APP']}${dotenv.env['LOGIN']}',
         FormData.fromMap({
           'email': _email,
           'password': _password,
