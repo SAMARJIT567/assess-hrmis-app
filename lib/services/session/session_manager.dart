@@ -1,5 +1,6 @@
 import 'package:gmda_hr/common/common.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:gmda_hr/models/models.dart';
 
 class SessionManagerServcie {
   late FlutterSecureStorage secureStorage;
@@ -91,5 +92,12 @@ class SessionManagerServcie {
 
   Future<String?> getUserProvince() async {
     return await secureStorage.read(key: keyUserProvince);
+  }
+
+  Future<void> saveUserData(User user) async {
+    await saveUserId(user.id.toString());
+    await saveUserFullName(user.name);
+    await saveUserEmail(user.email);
+    await saveUserEmpCode(user.empCode);
   }
 }

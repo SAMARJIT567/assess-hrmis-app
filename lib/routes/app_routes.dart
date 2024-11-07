@@ -6,7 +6,7 @@ class AppRoutes {
   static const String login = "/login";
 
   static final Map<String, WidgetBuilder> routes = {
-    home: (context) => const HomeScreen(),
     login: (context) => const LoginScreen(),
+    home: (context) => const HomeScreen(),
   };
 }

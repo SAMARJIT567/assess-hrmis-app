@@ -1,75 +1,171 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
-import 'package:gmda_hr/services/services.dart';
-import 'package:gmda_hr/routes/routes.dart';
-import 'package:gmda_hr/ui/ui.dart';
+import 'package:gmda_hr/controllers/home_controller.dart';
+import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/screens/screens.dart';
+import 'package:gmda_hr/ui/ui.dart';
+import 'package:gmda_hr/widgets/user_info_card.dart';
+import 'package:provider/provider.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class HomeScreen extends StatelessWidget {
+  final User? initialUser;
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  ApiCallStatus apiStatus = ApiCallStatus.loading;
-  // ApiCallStatus apiStatus = ApiCallStatus.success;
-
-  void checkSession() async {
-    bool hasSession = await SessionManagerServcie().hasSession();
-
-    if (hasSession) {
-      // to to get home data with login token if false go to login
-
-      setState(() {
-        apiStatus = ApiCallStatus.success;
-      });
-    } else {
-      // navigate to named route login
-      // ignore: use_build_context_synchronously
-      setState(() {
-        apiStatus = ApiCallStatus.loading;
-      });
-      Navigator.of(context).push(
-        FadePageRoute(
-          page: const LoginScreen(),
-        ),
-      );
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    checkSession();
-    // _simulateCrash();
-  }
+  const HomeScreen({
+    super.key,
+    this.initialUser,
+  });
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => HomeController()..setInitialUser(initialUser),
+      child: const _HomeScreenContent(),
+    );
+  }
+}
+
+class _HomeScreenContent extends StatelessWidget {
+  const _HomeScreenContent();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<HomeController>();
+
+    // Handle empty state (no session) by navigating to login
+    if (controller.apiStatus == ApiCallStatus.empty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _navigateToLogin(context);
+      });
+      return const LoadingWidget();
+    }
+
+    // Show loading widget if user is null but status is not empty
+    if (controller.user == null) {
+      return const LoadingWidget();
+    }
+
     return ApiHandleUiWidget(
+      apiCallStatus: controller.apiStatus,
       successWidget: Scaffold(
+        appBar: _buildAppBar(context, controller),
         body: SingleChildScrollView(
-          child: Column(children: [
-            // Image.asset(
-            //   "assets/images/header.png",
-            //   width: double.infinity,
-            //   fit: BoxFit.cover,
-            // ),
-            const SizedBox(height: 50),
-            const Text(
-              "GMDA HR",
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const Text("Version 1.0.0"),
-          ]),
+          child: Column(
+            children: [
+              _buildHeader(context, controller.user!),
+              _buildEmployeeInfo(context, controller.user!),
+            ],
+          ),
         ),
       ),
-      apiCallStatus: apiStatus,
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(
+      BuildContext context, HomeController controller) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppBar(
+      title: const Text('Dashboard'),
+      centerTitle: true,
+      backgroundColor: colorScheme.primaryContainer,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.logout),
+          tooltip: 'Logout',
+          onPressed: () async {
+            final result = await controller.logout();
+            if (context.mounted) {
+              showCustomSnackBar(context, result.message, result.success);
+              if (result.success) {
+                _navigateToLogin(context);
+              }
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  void _navigateToLogin(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      FadePageRoute(
+        page: const LoginScreen(),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, User user) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colorScheme.primaryContainer,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
+        ),
+      ),
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 40,
+            backgroundColor: colorScheme.primary,
+            child: Text(
+              user.name[0].toUpperCase(),
+              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    color: colorScheme.onPrimary,
+                  ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Welcome back,',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                ),
+          ),
+          Text(
+            user.name,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmployeeInfo(BuildContext context, User user) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          Text(
+            'Employee Information',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 16),
+          UserInfoCard(
+            icon: Icons.badge_outlined,
+            title: 'Employee Code',
+            value: user.empCode,
+          ),
+          const SizedBox(height: 12),
+          UserInfoCard(
+            icon: Icons.email_outlined,
+            title: 'Email',
+            value: user.email,
+          ),
+        ],
+      ),
     );
   }
 }

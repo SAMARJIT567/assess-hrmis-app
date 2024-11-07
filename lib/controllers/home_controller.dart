@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:gmda_hr/common/common.dart';
+import 'package:gmda_hr/models/models.dart';
+import 'package:gmda_hr/services/services.dart';
+import 'package:dio/dio.dart';
+
+class HomeController extends ChangeNotifier {
+  ApiCallStatus _apiStatus = ApiCallStatus.loading;
+  User? _user;
+
+  ApiCallStatus get apiStatus => _apiStatus;
+  User? get user => _user;
+
+  void setInitialUser(User? initialUser) async {
+    if (initialUser != null) {
+      _user = initialUser;
+      _apiStatus = ApiCallStatus.success;
+      notifyListeners();
+    } else {
+      await checkSession();
+    }
+  }
+
+  Future<void> checkSession() async {
+    try {
+      bool hasSession = await SessionManagerServcie().hasSession();
+
+      if (!hasSession) {
+        _apiStatus = ApiCallStatus.empty;
+        notifyListeners();
+        return;
+      }
+
+      // Get user data from secure storage
+      final userId = await SessionManagerServcie().getUserId();
+      final name = await SessionManagerServcie().getUserFullName();
+      final email = await SessionManagerServcie().getUserEmail();
+      final empCode = await SessionManagerServcie().getUserEmpCode();
+
+      if (userId != null && name != null && email != null && empCode != null) {
+        _user = User(
+          id: int.parse(userId),
+          name: name,
+          email: email,
+          empCode: empCode,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+          permissionIds: [],
+          roleIds: [],
+        );
+        _apiStatus = ApiCallStatus.success;
+      } else {
+        _apiStatus = ApiCallStatus.empty;
+      }
+      notifyListeners();
+    } catch (e) {
+      _apiStatus = ApiCallStatus.error;
+      notifyListeners();
+    }
+  }
+
+  Future<LogoutResult> logout() async {
+    _apiStatus = ApiCallStatus.loading;
+    notifyListeners();
+
+    try {
+      final response = await ApiBaseHelper.post('logout', {});
+
+      if (response.statusCode == 200) {
+        String successMessage =
+            response.data['message'] ?? 'Logged out successfully';
+        await SessionManagerServcie().deleteSession();
+        return LogoutResult.success(successMessage);
+      } else {
+        _apiStatus = ApiCallStatus.error;
+        notifyListeners();
+        return LogoutResult.error('Logout failed');
+      }
+    } on DioException catch (error) {
+      String errorMessage = 'An error occurred during logout';
+
+      switch (error.type) {
+        case DioExceptionType.connectionError:
+          _apiStatus = ApiCallStatus.networkError;
+          break;
+        case DioExceptionType.badResponse:
+          _apiStatus = ApiCallStatus.error;
+          break;
+        default:
+          _apiStatus = ApiCallStatus.error;
+      }
+      notifyListeners();
+      return LogoutResult.error(errorMessage);
+    }
+  }
+}
+
+class LogoutResult {
+  final bool success;
+  final String message;
+
+  LogoutResult.success(this.message) : success = true;
+  LogoutResult.error(this.message) : success = false;
+}
