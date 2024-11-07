@@ -59,23 +59,50 @@ class LeaveController extends ChangeNotifier {
   }
 
   Future<RequestResult> requestLeave({
+    required String leaveTypeId,
     required DateTime startDate,
     required DateTime endDate,
+    required String isHalfDay,
+    DateTime? halfDayDate,
     required String reason,
-    required String type,
+    String? attachmentPath,
   }) async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
 
     try {
-      final response = await ApiBaseHelper.post(
-        '${dotenv.env['AUTH_APP']}${dotenv.env['REQUEST_LEAVE']}',
-        FormData.fromMap({
-          'start_date': startDate.toIso8601String(),
-          'end_date': endDate.toIso8601String(),
-          'reason': reason,
-          'type': type,
-        }),
+      // Get employee ID from session
+      final empId = await SessionManagerServcie().getUserId();
+
+      if (empId == null) {
+        return RequestResult.error('User session not found');
+      }
+
+      final formData = FormData.fromMap({
+        'leave_type': leaveTypeId,
+        'form_date': startDate.toIso8601String().split('T')[0],
+        'to_date': endDate.toIso8601String().split('T')[0],
+        'is_half_day': isHalfDay,
+        'apply_for': 'self',
+        'employee_id': empId,
+        if (halfDayDate != null)
+          'half_day': halfDayDate.toIso8601String().split('T')[0],
+        'reason': reason,
+      });
+
+      // Add attachment if provided
+      if (attachmentPath != null) {
+        formData.files.add(
+          MapEntry(
+            'attachment',
+            await MultipartFile.fromFile(attachmentPath),
+          ),
+        );
+      }
+
+      final response = await ApiBaseHelper.postMultipart(
+        '${dotenv.env['LEAVE_APP']}${dotenv.env['REQUEST_LEAVE']}',
+        formData,
       );
 
       if (response.statusCode == 200) {

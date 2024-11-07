@@ -1,42 +1,42 @@
 class LeaveType {
   final int id;
   final String name;
-  final String gender;
+  final String? gender;
   final int maxLeave;
-  final String accommodationPeriod;
+  final String? accommodationPeriod;
   final int maxLimit;
-  final String limitPeriod;
-  final String canApply;
-  final String canApplyAt;
+  final String? limitPeriod;
+  final String? canApply;
+  final String? canApplyAt;
   final int? minAllowed;
   final int? maxAllowed;
-  final String payType;
-  final int creditCount;
-  final String creditInterval;
-  final String creditTime;
-  final String status;
-  final String isSandwich;
-  final String isHalfPayLink;
+  final String? payType;
+  final int? creditCount;
+  final String? creditInterval;
+  final String? creditTime;
+  final String? status;
+  final String? isSandwich;
+  final String? isHalfPayLink;
 
   LeaveType({
     required this.id,
     required this.name,
-    required this.gender,
+    this.gender,
     required this.maxLeave,
-    required this.accommodationPeriod,
+    this.accommodationPeriod,
     required this.maxLimit,
-    required this.limitPeriod,
-    required this.canApply,
-    required this.canApplyAt,
+    this.limitPeriod,
+    this.canApply,
+    this.canApplyAt,
     this.minAllowed,
     this.maxAllowed,
-    required this.payType,
-    required this.creditCount,
-    required this.creditInterval,
-    required this.creditTime,
-    required this.status,
-    required this.isSandwich,
-    required this.isHalfPayLink,
+    this.payType,
+    this.creditCount,
+    this.creditInterval,
+    this.creditTime,
+    this.status,
+    this.isSandwich,
+    this.isHalfPayLink,
   });
 
   factory LeaveType.fromJson(Map<String, dynamic> json) {

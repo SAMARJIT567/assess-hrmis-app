@@ -30,8 +30,8 @@ class LeaveAvailability {
       empCode: json['emp_code'],
       leaveTypeId: json['leave_type_id'],
       availableCount: json['available_count'],
-      usedCount: json['used_count'],
-      usedCountAsOn: json['used_count_as_on'],
+      usedCount: (json['used_count'] as num).toInt(),
+      usedCountAsOn: (json['used_count_as_on'] as num).toInt(),
       lastCreditedOn: DateTime.parse(json['last_credited_on']),
       lastUsedOn: json['last_used_on'] != null
           ? DateTime.parse(json['last_used_on'])
