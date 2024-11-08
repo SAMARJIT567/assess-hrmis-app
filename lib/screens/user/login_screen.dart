@@ -97,6 +97,7 @@ class _LoginScreenContent extends StatelessWidget {
 
   Widget _buildEmailField(LoginController controller) {
     return TextFormField(
+      controller: controller.emailController,
       decoration: InputDecoration(
         labelText: 'Email',
         prefixIcon: const Icon(Icons.email_outlined),
@@ -116,6 +117,7 @@ class _LoginScreenContent extends StatelessWidget {
 
   Widget _buildPasswordField(BuildContext context, LoginController controller) {
     return TextFormField(
+      controller: controller.passwordController,
       decoration: InputDecoration(
         labelText: 'Password',
         prefixIcon: const Icon(Icons.lock_outline),

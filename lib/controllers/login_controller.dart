@@ -10,6 +10,8 @@ class LoginController extends ChangeNotifier {
   String? _email;
   String? _password;
   bool _obscurePassword = true;
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
 
   ApiCallStatus get apiStatus => _apiStatus;
   bool get obscurePassword => _obscurePassword;
