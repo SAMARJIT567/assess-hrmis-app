@@ -45,9 +45,8 @@ class _ZoneMapScreenContent extends StatelessWidget {
               children: [
                 //https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png
                 TileLayer(
-                  urlTemplate:
-                      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  subdomains: const ['a', 'b', 'c'],
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  // subdomains: const ['a', 'b', 'c'],
                 ),
                 PolygonLayer(
                   polygons: controller.zones
