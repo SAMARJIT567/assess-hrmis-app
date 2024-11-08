@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gmda_hr/ui/ui.dart';
 
 class NetworkErrorWidget extends StatefulWidget {
-  const NetworkErrorWidget({Key? key}) : super(key: key);
+  const NetworkErrorWidget({super.key});
 
   @override
   State<NetworkErrorWidget> createState() => _NetworkErrorWidgetState();

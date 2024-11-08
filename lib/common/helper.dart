@@ -38,7 +38,10 @@ class Helper {
     if (status.isGranted) {
       try {
         Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 10, // You can adjust this value as needed
+          ),
         );
         return position;
       } catch (e) {

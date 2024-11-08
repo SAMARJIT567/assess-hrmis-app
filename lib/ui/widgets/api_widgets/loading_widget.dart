@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
 
 class LoadingWidget extends StatelessWidget {
-  const LoadingWidget({Key? key}) : super(key: key);
+  const LoadingWidget({super.key});
 
   @override
   Widget build(BuildContext context) {

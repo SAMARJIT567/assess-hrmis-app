@@ -165,7 +165,10 @@ class _LeaveScreenContent extends StatelessWidget {
         final leave = controller.leaves[index];
         return Card(
           elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withOpacity(0.3),
           margin: const EdgeInsets.only(bottom: 16.0),
           child: Padding(
             padding: const EdgeInsets.all(16.0),

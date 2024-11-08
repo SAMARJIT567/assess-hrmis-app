@@ -3,7 +3,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/controllers/zone_controller.dart';
-import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
 
 class ZoneMapScreen extends StatelessWidget {
@@ -36,7 +35,7 @@ class _ZoneMapScreenContent extends StatelessWidget {
         body: Stack(
           children: [
             FlutterMap(
-              options: MapOptions(
+              options: const MapOptions(
                 initialCenter: latlong.LatLng(26.184189, 91.769204),
                 initialZoom: 19,
                 minZoom: 15,

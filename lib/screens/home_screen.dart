@@ -185,7 +185,10 @@ class _HomeScreenContent extends StatelessWidget {
         const SizedBox(height: 16),
         Card(
           elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withOpacity(0.3),
           child: ListTile(
             leading: Icon(
               Icons.event_available_outlined,
@@ -203,7 +206,10 @@ class _HomeScreenContent extends StatelessWidget {
         ),
         Card(
           elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withOpacity(0.3),
           child: ListTile(
             leading: Icon(
               Icons.location_on_outlined,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gmda_hr/ui/ui.dart';
 
 class SomeThingErrorWidget extends StatefulWidget {
-  const SomeThingErrorWidget({Key? key}) : super(key: key);
+  const SomeThingErrorWidget({super.key});
 
   @override
   State<SomeThingErrorWidget> createState() => _SomeThingErrorWidgetState();
