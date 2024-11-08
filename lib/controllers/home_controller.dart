@@ -87,6 +87,7 @@ class HomeController extends ChangeNotifier {
           break;
         case DioExceptionType.badResponse:
           _apiStatus = ApiCallStatus.error;
+          await SessionManagerServcie().deleteSession();
           break;
         default:
           _apiStatus = ApiCallStatus.error;
