@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' as latlong;
+import 'package:provider/provider.dart';
+import 'package:gmda_hr/controllers/zone_controller.dart';
+import 'package:gmda_hr/models/models.dart';
+import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
+
+class ZoneMapScreen extends StatelessWidget {
+  const ZoneMapScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => ZoneController()..fetchZones(),
+      child: const _ZoneMapScreenContent(),
+    );
+  }
+}
+
+class _ZoneMapScreenContent extends StatelessWidget {
+  const _ZoneMapScreenContent();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ZoneController>();
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ApiHandleUiWidget(
+      apiCallStatus: controller.apiStatus,
+      successWidget: Scaffold(
+        appBar: AppBar(
+          title: const Text('Zone Map'),
+          backgroundColor: colorScheme.primaryContainer,
+        ),
+        body: Stack(
+          children: [
+            FlutterMap(
+              options: MapOptions(
+                initialCenter: latlong.LatLng(26.184189, 91.769204),
+                initialZoom: 19,
+                minZoom: 15,
+                maxZoom: 30,
+              ),
+              children: [
+                //https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png
+                TileLayer(
+                  urlTemplate:
+                      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  subdomains: const ['a', 'b', 'c'],
+                ),
+                PolygonLayer(
+                  polygons: controller.zones
+                      .map((zone) => Polygon(
+                            points: zone.coordinates
+                                .map((coord) =>
+                                    latlong.LatLng(coord.lat, coord.lng))
+                                .toList(),
+                            color: colorScheme.primary.withOpacity(0.2),
+                            borderColor: colorScheme.primary,
+                            borderStrokeWidth: 2,
+                          ))
+                      .toList(),
+                ),
+                if (controller.currentLocation != null)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: latlong.LatLng(
+                          controller.currentLocation!.latitude,
+                          controller.currentLocation!.longitude,
+                        ),
+                        width: 40,
+                        height: 40,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.location_on,
+                            color: colorScheme.primary,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            if (controller.currentLocation == null)
+              Container(
+                color: Colors.black54,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Fetching your location...',
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (controller.currentZone != null)
+              Positioned(
+                bottom: 16,
+                left: 16,
+                right: 16,
+                child: Card(
+                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.location_on,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Current Zone',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          controller.currentZone!.name,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

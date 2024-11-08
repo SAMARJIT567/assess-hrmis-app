@@ -201,6 +201,24 @@ class _HomeScreenContent extends StatelessWidget {
             ),
           ),
         ),
+        Card(
+          elevation: 0,
+          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+          child: ListTile(
+            leading: Icon(
+              Icons.location_on_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: const Text('Zone Map'),
+            subtitle: const Text('View your current location and zones'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Helper.navigateWithFadeTransition(
+              context,
+              AppRoutes.zoneMap,
+              null,
+            ),
+          ),
+        ),
       ],
     );
   }
