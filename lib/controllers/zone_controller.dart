@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:gmda_hr/common/common.dart';
-import 'package:gmda_hr/models/zone.dart';
+import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:dio/dio.dart';
 
