@@ -12,7 +12,8 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:gmda_hr/screens/camera_preview_screen.dart'; // Import the new screen
+import 'package:gmda_hr/screens/camera_preview_screen.dart';
+import 'package:pretty_logger/pretty_logger.dart'; // Import the new screen
 
 class ZoneController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -26,13 +27,13 @@ class ZoneController extends ChangeNotifier {
   Position? get currentLocation => _currentLocation;
   Zone? get currentZone => _currentZone;
 
-  ZoneController() {
-    _startLocationTracking();
+  ZoneController(BuildContext context) {
+    _startLocationTracking(context);
   }
 
-  void _startLocationTracking() {
+  void _startLocationTracking(BuildContext context) {
     _locationTimer = Timer.periodic(const Duration(seconds: 10), (timer) async {
-      await _updateLocation();
+      await _updateLocation(context);
     });
   }
 
@@ -69,12 +70,12 @@ class ZoneController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _updateLocation() async {
+  Future<void> _updateLocation(BuildContext context) async {
     try {
       Position? position = await Helper().getLocation();
       if (position != null) {
         _currentLocation = position;
-        _checkZones();
+        _checkZones(context);
         notifyListeners();
       }
     } catch (e) {
@@ -82,7 +83,7 @@ class ZoneController extends ChangeNotifier {
     }
   }
 
-  void _checkZones() {
+  Future<void> _checkZones(BuildContext context) async {
     if (_currentLocation == null) return;
 
     for (var zone in _zones) {
@@ -93,6 +94,17 @@ class ZoneController extends ChangeNotifier {
       )) {
         if (_currentZone?.id != zone.id) {
           _currentZone = zone;
+          // Check if the user's bssid matches the zone's bssid
+
+          final info = NetworkInfo();
+          String? bssid = await info.getWifiBSSID() ?? '';
+
+          PLog.info("user ssid ${bssid} zone bssid: ${zone.bssid}");
+          if (bssid != zone.bssid) {
+            // Show a popup if the bssid does not match
+            _showWifiPopup(context);
+          }
+
           notifyListeners();
         }
         return;
@@ -100,6 +112,26 @@ class ZoneController extends ChangeNotifier {
     }
     _currentZone = null;
     notifyListeners();
+  }
+
+  void _showWifiPopup(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Wi-Fi Connection Required'),
+          content: Text('Please connect to the office Wi-Fi.'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   bool _isPointInPolygon(LatLng point, List<LatLng> polygon) {

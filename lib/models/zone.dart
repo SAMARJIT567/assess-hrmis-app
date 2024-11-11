@@ -19,6 +19,8 @@ class Zone {
   final String name;
   final List<LatLng> coordinates;
   final String status;
+  final String ssid;
+  final String bssid;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
@@ -28,6 +30,8 @@ class Zone {
     required this.name,
     required this.coordinates,
     required this.status,
+    required this.ssid,
+    required this.bssid,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -47,6 +51,8 @@ class Zone {
           .map((coord) => LatLng.fromJson(coord as Map<String, dynamic>))
           .toList(),
       status: json['status'],
+      ssid: json['ssid'],
+      bssid: json['bssid'],
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : null,

@@ -55,5 +55,7 @@
 	<string>This app needs access to location when in background to track your presence in office zones.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>This app needs access to location when in background to track your presence in office zones.</string>
+	<key>com.apple.developer.networking.wifi-info</key>
+	<true/>
 </dict>
 </plist>

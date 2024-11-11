@@ -11,7 +11,7 @@ class ZoneMapScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => ZoneController()..fetchZones(),
+      create: (context) => ZoneController(context)..fetchZones(),
       child: const _ZoneMapScreenContent(),
     );
   }
