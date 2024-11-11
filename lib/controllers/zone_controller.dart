@@ -12,7 +12,7 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:gmda_hr/screens/camera_preview_screen.dart';
+import 'package:gmda_hr/screens/screens.dart';
 import 'package:pretty_logger/pretty_logger.dart'; // Import the new screen
 
 class ZoneController extends ChangeNotifier {
