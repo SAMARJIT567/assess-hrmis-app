@@ -6,6 +6,13 @@ import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:dio/dio.dart';
+import 'package:camera/camera.dart';
+import 'package:gmda_hr/ui/ui.dart';
+import 'package:network_info_plus/network_info_plus.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'dart:io';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:gmda_hr/screens/camera_preview_screen.dart'; // Import the new screen
 
 class ZoneController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -113,5 +120,97 @@ class ZoneController extends ChangeNotifier {
       j = i;
     }
     return isInside;
+  }
+
+  Future<void> submitAttendance(BuildContext context) async {
+    if (_currentZone == null || _currentLocation == null) return;
+
+    // Check camera permission
+    var cameraStatus = await Permission.camera.request();
+    if (cameraStatus.isDenied) {
+      debugPrint('Camera permission denied');
+      return;
+    }
+
+    // Initialize the camera
+    final cameras = await availableCameras();
+    if (cameras.isEmpty) {
+      debugPrint('No cameras available');
+      return; // Handle the error appropriately, e.g., show a message to the user
+    }
+    final firstCamera = cameras.firstWhere(
+      (camera) => camera.lensDirection == CameraLensDirection.front,
+      orElse: () => cameras
+          .first, // Fallback to the first camera if no front camera is found
+    );
+
+    // Navigate to the camera preview screen
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CameraPreviewScreen(
+          camera: firstCamera,
+          onImageCaptured: (imagePath) async {
+            // Get IMEI number
+            String? imei = await _getImei();
+
+            // Get Wi-Fi information
+            final info = NetworkInfo();
+            String? ssid = await info.getWifiName() ?? '';
+            String? bssid = await info.getWifiBSSID() ?? '';
+
+            // Send the data
+            await _sendAttendanceData(imagePath, _currentLocation!, imei, ssid,
+                bssid, _currentZone!.id);
+
+            // Show snackbar on success
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<String?> _getImei() async {
+    final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+    String? imei;
+    if (Platform.isAndroid) {
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      imei = androidInfo.id; // Use id as a unique identifier
+    } else if (Platform.isIOS) {
+      IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+      imei = iosInfo.identifierForVendor; // Use identifierForVendor for iOS
+    }
+    return imei ?? '';
+  }
+
+  Future<void> _sendAttendanceData(String imagePath, Position location,
+      String? imei, String ssid, String bssid, int zoneId) async {
+    try {
+      final formData = FormData.fromMap({
+        'image': await MultipartFile.fromFile(imagePath),
+        'latitude': location.latitude,
+        'longitude': location.longitude,
+        'imei': imei,
+        'ssid': ssid,
+        'bssid': bssid,
+        'zone_id': zoneId,
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+
+      final response = await ApiBaseHelper.postMultipart(
+        '${dotenv.env['LEAVE_APP']}${dotenv.env['SUBMIT_ATTENDANCE']}',
+        formData,
+      );
+
+      if (response.statusCode == 200) {
+        // Handle success response
+        print('Attendance submitted successfully');
+      } else {
+        // Handle error response
+        print('Failed to submit attendance: ${response.data}');
+      }
+    } catch (e) {
+      print('Error sending attendance data: $e');
+    }
   }
 }

@@ -44,21 +44,12 @@ class LeaveController extends ChangeNotifier {
         _apiStatus = ApiCallStatus.error;
       }
     } on DioException catch (error) {
-      switch (error.type) {
-        case DioExceptionType.connectionError:
-          _apiStatus = ApiCallStatus.networkError;
-          break;
-        case DioExceptionType.badResponse:
-          _apiStatus = ApiCallStatus.empty;
-          break;
-        default:
-          _apiStatus = ApiCallStatus.error;
-      }
+      _handleDioError(error);
     }
     notifyListeners();
   }
 
-  Future<RequestResult> requestLeave({
+  Future<LeaveResult> requestLeave({
     required String leaveTypeId,
     required DateTime startDate,
     required DateTime endDate,
@@ -71,11 +62,10 @@ class LeaveController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Get employee ID from session
       final empId = await SessionManagerServcie().getUserId();
 
       if (empId == null) {
-        return RequestResult.error('User session not found');
+        return LeaveResult.error('User session not found');
       }
 
       final formData = FormData.fromMap({
@@ -90,7 +80,6 @@ class LeaveController extends ChangeNotifier {
         'reason': reason,
       });
 
-      // Add attachment if provided
       if (attachmentPath != null) {
         formData.files.add(
           MapEntry(
@@ -107,33 +96,41 @@ class LeaveController extends ChangeNotifier {
 
       if (response.statusCode == 200) {
         await fetchLeaves(); // Refresh the leaves list
-        return RequestResult.success('Leave request submitted successfully');
+        return LeaveResult.success('Leave request submitted successfully');
       } else {
         _apiStatus = ApiCallStatus.error;
-        return RequestResult.error('Failed to submit leave request');
+        return LeaveResult.error('Failed to submit leave request');
       }
     } on DioException catch (error) {
-      String errorMessage = 'Failed to submit leave request';
-
-      switch (error.type) {
-        case DioExceptionType.connectionError:
-          _apiStatus = ApiCallStatus.networkError;
-          errorMessage = 'Network error occurred';
-          break;
-        default:
-          _apiStatus = ApiCallStatus.error;
-      }
-
-      notifyListeners();
-      return RequestResult.error(errorMessage);
+      return _handleDioError(error);
     }
+  }
+
+  LeaveResult _handleDioError(DioException error) {
+    String errorMessage = 'Failed to submit leave request';
+
+    switch (error.type) {
+      case DioExceptionType.connectionError:
+        _apiStatus = ApiCallStatus.networkError;
+        errorMessage = 'Network error occurred';
+        break;
+      case DioExceptionType.badResponse:
+        _apiStatus = ApiCallStatus.empty;
+        errorMessage = 'Invalid response from server';
+        break;
+      default:
+        _apiStatus = ApiCallStatus.error;
+    }
+
+    notifyListeners();
+    return LeaveResult.error(errorMessage);
   }
 }
 
-class RequestResult {
+class LeaveResult {
   final bool success;
   final String message;
 
-  RequestResult.success(this.message) : success = true;
-  RequestResult.error(this.message) : success = false;
+  LeaveResult.success(this.message) : success = true;
+  LeaveResult.error(this.message) : success = false;
 }

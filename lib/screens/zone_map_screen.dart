@@ -112,37 +112,42 @@ class _ZoneMapScreenContent extends StatelessWidget {
                 bottom: 16,
                 left: 16,
                 right: 16,
-                child: Card(
-                  elevation: 4,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.location_on,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Current Zone',
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          controller.currentZone!.name,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                child: Column(
+                  children: [
+                    Card(
+                      elevation: 4,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.location_on,
+                              color: colorScheme.primary,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Current Zone: ${controller.currentZone!.name}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
-                          textAlign: TextAlign.center,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            ElevatedButton(
+                              onPressed: () {
+                                controller.submitAttendance(context);
+                              },
+                              child: const Text('Submit Attendance'),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
           ],

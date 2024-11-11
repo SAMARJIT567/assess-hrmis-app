@@ -237,11 +237,11 @@ class _LeaveScreenContent extends StatelessWidget {
 
   Color _getStatusColor(BuildContext context, String status) {
     switch (status.toLowerCase()) {
-      case 'Approved':
+      case 'approved':
         return Theme.of(context).colorScheme.tertiary;
       case 'rejected':
         return Theme.of(context).colorScheme.error;
-      case 'Submited':
+      case 'submitted':
         return Theme.of(context).colorScheme.secondary;
       case 'cancelled':
         return Theme.of(context).colorScheme.error.withOpacity(0.7);

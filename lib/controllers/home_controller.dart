@@ -26,6 +26,8 @@ class HomeController extends ChangeNotifier {
     try {
       bool hasSession = await SessionManagerServcie().hasSession();
 
+      // check with server if session is availablile if not logout and go to login screen
+
       if (!hasSession) {
         _apiStatus = ApiCallStatus.empty;
         notifyListeners();

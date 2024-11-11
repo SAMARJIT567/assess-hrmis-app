@@ -45,6 +45,10 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+    <string>This app needs access to the camera to take attendance selfies.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app needs access to the microphone to take attendance.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open to track your presence in office zones.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
