@@ -30,7 +30,8 @@ class _ZoneMapScreenContent extends StatelessWidget {
       successWidget: Scaffold(
         appBar: AppBar(
           title: const Text('Zone Map'),
-          backgroundColor: colorScheme.primaryContainer,
+          centerTitle: true,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         ),
         body: Stack(
           children: [

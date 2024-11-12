@@ -42,6 +42,8 @@ class HomeController extends ChangeNotifier {
         switch (error.type) {
           case DioExceptionType.connectionError:
             _apiStatus = ApiCallStatus.networkError;
+            await SessionManagerServcie().deleteSession();
+            notifyListeners();
             break;
           case DioExceptionType.badResponse:
             _apiStatus = ApiCallStatus.empty;
@@ -50,6 +52,8 @@ class HomeController extends ChangeNotifier {
             break;
           default:
             _apiStatus = ApiCallStatus.error;
+            await SessionManagerServcie().deleteSession();
+            notifyListeners();
         }
         notifyListeners();
         return;

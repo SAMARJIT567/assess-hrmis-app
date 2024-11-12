@@ -55,6 +55,11 @@ class _LoginScreenContent extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 40),
+        Image.asset(
+          'assets/logo.png', // Path to your logo
+          height: 200, // Adjust the height as needed
+        ),
+        const SizedBox(height: 20), // Space between logo and text
         Text(
           'Welcome Back!',
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(

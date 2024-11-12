@@ -34,7 +34,9 @@ class _HomeScreenContent extends StatelessWidget {
     final controller = context.watch<HomeController>();
 
     // Handle empty state (no session) by navigating to login
-    if (controller.apiStatus == ApiCallStatus.empty) {
+    if (controller.apiStatus == ApiCallStatus.empty ||
+        controller.apiStatus == ApiCallStatus.error ||
+        controller.apiStatus == ApiCallStatus.networkError) {
       PLog.info("IM here");
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _navigateToLogin(context);
