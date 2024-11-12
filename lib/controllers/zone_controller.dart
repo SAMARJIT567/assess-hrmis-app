@@ -14,6 +14,7 @@ import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:pretty_logger/pretty_logger.dart'; // Import the new screen
+import 'package:image/image.dart' as img;
 
 class ZoneController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -191,9 +192,12 @@ class ZoneController extends ChangeNotifier {
             String? ssid = await info.getWifiName() ?? '';
             String? bssid = await info.getWifiBSSID() ?? '';
 
+            // Compress the image
+            final compressedImagePath = await _compressImage(imagePath);
+
             // Send the data and return the result
-            return await _sendAttendanceData(imagePath, _currentLocation!, imei,
-                ssid, bssid, _currentZone!.id);
+            return await _sendAttendanceData(compressedImagePath,
+                _currentLocation!, imei, ssid, bssid, _currentZone!.id);
           },
         ),
       ),
@@ -201,6 +205,24 @@ class ZoneController extends ChangeNotifier {
 
     // Check the result after returning from the camera screen
     return result ?? AttendanceResult.error('Image capture not successful');
+  }
+
+  Future<String> _compressImage(String imagePath) async {
+    // Load the image
+    final imageFile = img.decodeImage(File(imagePath).readAsBytesSync());
+
+    // Resize the image (optional, adjust width and height as needed)
+    final resizedImage =
+        img.copyResize(imageFile!, width: 800); // Resize to width of 800
+
+    // Encode the image to JPEG format with a quality of 85
+    final compressedImage = img.encodeJpg(resizedImage, quality: 85);
+
+    // Save the compressed image to a new file
+    final compressedImagePath = '${imagePath}_compressed.jpg';
+    File(compressedImagePath).writeAsBytesSync(compressedImage);
+
+    return compressedImagePath;
   }
 
   Future<String?> _getImei() async {
