@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:gmda_hr/ui/ui.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/controllers/zone_controller.dart';
-import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
 
 class ZoneMapScreen extends StatelessWidget {
   const ZoneMapScreen({super.key});
@@ -138,8 +138,16 @@ class _ZoneMapScreenContent extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             ElevatedButton(
-                              onPressed: () {
-                                controller.submitAttendance(context);
+                              onPressed: () async {
+                                final result =
+                                    await controller.submitAttendance(context);
+                                if (result.success) {
+                                  showCustomSnackBar(
+                                      context, result.message, true);
+                                } else {
+                                  showCustomSnackBar(
+                                      context, result.message, false);
+                                }
                               },
                               child: const Text('Submit Attendance'),
                             ),

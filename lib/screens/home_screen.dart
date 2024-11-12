@@ -5,6 +5,7 @@ import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/widgets/user_info_card.dart';
+import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/routes/routes.dart';
 
@@ -34,6 +35,7 @@ class _HomeScreenContent extends StatelessWidget {
 
     // Handle empty state (no session) by navigating to login
     if (controller.apiStatus == ApiCallStatus.empty) {
+      PLog.info("IM here");
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _navigateToLogin(context);
       });
@@ -221,6 +223,27 @@ class _HomeScreenContent extends StatelessWidget {
             onTap: () => Helper.navigateWithFadeTransition(
               context,
               AppRoutes.zoneMap,
+              null,
+            ),
+          ),
+        ),
+        Card(
+          elevation: 0,
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withOpacity(0.3),
+          child: ListTile(
+            leading: Icon(
+              Icons.access_time_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: const Text('Attendance'),
+            subtitle: const Text('View your attendence data here.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Helper.navigateWithFadeTransition(
+              context,
+              AppRoutes.attendance,
               null,
             ),
           ),

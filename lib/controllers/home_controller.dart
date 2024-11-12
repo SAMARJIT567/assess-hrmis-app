@@ -34,6 +34,27 @@ class HomeController extends ChangeNotifier {
         return;
       }
 
+      try {
+        final response = await ApiBaseHelper.get(
+            '${dotenv.env['AUTH_APP']}${dotenv.env['CHECK_AUTH']}');
+      } on DioException catch (error) {
+        print("Im here");
+        switch (error.type) {
+          case DioExceptionType.connectionError:
+            _apiStatus = ApiCallStatus.networkError;
+            break;
+          case DioExceptionType.badResponse:
+            _apiStatus = ApiCallStatus.empty;
+            await SessionManagerServcie().deleteSession();
+            notifyListeners();
+            break;
+          default:
+            _apiStatus = ApiCallStatus.error;
+        }
+        notifyListeners();
+        return;
+      }
+
       // Get user data from secure storage
       final userId = await SessionManagerServcie().getUserId();
       final name = await SessionManagerServcie().getUserFullName();

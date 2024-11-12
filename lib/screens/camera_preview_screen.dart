@@ -67,8 +67,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                     onPressed: () async {
                       try {
                         final image = await _controller.takePicture();
-                        widget.onImageCaptured(image.path);
-                        Navigator.pop(context); // Go back after capturing
+                        final result = await widget.onImageCaptured(image.path);
+                        Navigator.pop(context, result);
                       } catch (e) {
                         debugPrint('Error capturing image: $e');
                       }

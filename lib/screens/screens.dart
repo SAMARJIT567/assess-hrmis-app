@@ -1,3 +1,4 @@
+export 'attendance_screen.dart';
 export 'camera_preview_screen.dart';
 export 'home_screen.dart';
 export 'leave_screen.dart';

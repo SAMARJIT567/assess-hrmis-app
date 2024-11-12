@@ -154,30 +154,30 @@ class ZoneController extends ChangeNotifier {
     return isInside;
   }
 
-  Future<void> submitAttendance(BuildContext context) async {
-    if (_currentZone == null || _currentLocation == null) return;
+  Future<AttendanceResult> submitAttendance(BuildContext context) async {
+    if (_currentZone == null || _currentLocation == null) {
+      return AttendanceResult.error(
+          'Current zone or location is not available.');
+    }
 
     // Check camera permission
     var cameraStatus = await Permission.camera.request();
     if (cameraStatus.isDenied) {
-      debugPrint('Camera permission denied');
-      return;
+      return AttendanceResult.error('Camera permission denied');
     }
 
     // Initialize the camera
     final cameras = await availableCameras();
     if (cameras.isEmpty) {
-      debugPrint('No cameras available');
-      return; // Handle the error appropriately, e.g., show a message to the user
+      return AttendanceResult.error('No cameras available');
     }
     final firstCamera = cameras.firstWhere(
       (camera) => camera.lensDirection == CameraLensDirection.front,
-      orElse: () => cameras
-          .first, // Fallback to the first camera if no front camera is found
+      orElse: () => cameras.first,
     );
 
-    // Navigate to the camera preview screen
-    Navigator.push(
+    // Navigate to the camera preview screen and wait for the result
+    final result = await Navigator.push<AttendanceResult>(
       context,
       MaterialPageRoute(
         builder: (context) => CameraPreviewScreen(
@@ -191,15 +191,16 @@ class ZoneController extends ChangeNotifier {
             String? ssid = await info.getWifiName() ?? '';
             String? bssid = await info.getWifiBSSID() ?? '';
 
-            // Send the data
-            await _sendAttendanceData(imagePath, _currentLocation!, imei, ssid,
-                bssid, _currentZone!.id);
-
-            // Show snackbar on success
+            // Send the data and return the result
+            return await _sendAttendanceData(imagePath, _currentLocation!, imei,
+                ssid, bssid, _currentZone!.id);
           },
         ),
       ),
     );
+
+    // Check the result after returning from the camera screen
+    return result ?? AttendanceResult.error('Image capture not successful');
   }
 
   Future<String?> _getImei() async {
@@ -215,8 +216,13 @@ class ZoneController extends ChangeNotifier {
     return imei ?? '';
   }
 
-  Future<void> _sendAttendanceData(String imagePath, Position location,
-      String? imei, String ssid, String bssid, int zoneId) async {
+  Future<AttendanceResult> _sendAttendanceData(
+      String imagePath,
+      Position location,
+      String? imei,
+      String ssid,
+      String bssid,
+      int zoneId) async {
     try {
       final formData = FormData.fromMap({
         'image': await MultipartFile.fromFile(imagePath),
@@ -235,14 +241,38 @@ class ZoneController extends ChangeNotifier {
       );
 
       if (response.statusCode == 200) {
-        // Handle success response
-        print('Attendance submitted successfully');
+        return AttendanceResult.success();
       } else {
-        // Handle error response
-        print('Failed to submit attendance: ${response.data}');
+        return AttendanceResult.error(
+            'Failed to submit attendance: ${response.data}');
       }
+    } on DioException catch (error) {
+      String errorMessage = 'Error sending attendance data';
+      switch (error.type) {
+        case DioExceptionType.connectionError:
+          errorMessage =
+              'Connection error. Please check your internet connection.';
+          break;
+        case DioExceptionType.badResponse:
+          errorMessage = 'Received invalid response from the server.';
+          break;
+        default:
+          errorMessage = 'An unexpected error occurred';
+      }
+      return AttendanceResult.error(errorMessage);
     } catch (e) {
-      print('Error sending attendance data: $e');
+      return AttendanceResult.error('Something went wrong!');
     }
   }
+}
+
+class AttendanceResult {
+  final bool success;
+  final String message;
+
+  AttendanceResult.success()
+      : success = true,
+        message = 'Attendance submitted successfully';
+
+  AttendanceResult.error(this.message) : success = false;
 }
