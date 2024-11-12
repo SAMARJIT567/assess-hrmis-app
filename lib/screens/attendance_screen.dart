@@ -205,6 +205,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                           message: 'In Time: ${attendance.inTime ?? "N/A"}\n'
                               'Out Time: ${attendance.outTime ?? "N/A"}\n'
                               'Working Hours: ${attendance.workingHour ?? "N/A"}\n'
+                              'Overtime Hours: ${attendance.overtime ?? "N/A"}\n'
                               'Remarks: ${attendance.remarks ?? "N/A"}\n'
                               'Admin Status: ${attendance.status}',
                           child: Container(
