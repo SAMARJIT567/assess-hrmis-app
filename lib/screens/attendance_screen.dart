@@ -227,10 +227,71 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   ),
                 ),
               ),
+
+              // Summary Section moved below the calendar
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                child: Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildSummaryItem(
+                          context,
+                          'Total Present',
+                          controller.totalPresent.toString(),
+                          Colors.green,
+                        ),
+                        _buildSummaryItem(
+                          context,
+                          'Total Absent',
+                          controller.totalAbsent.toString(),
+                          Colors.red,
+                        ),
+                        _buildSummaryItem(
+                          context,
+                          'Total Leave',
+                          controller.totalLeave.toString(),
+                          Colors.blue,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSummaryItem(
+      BuildContext context, String title, String value, Color color) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+      ],
     );
   }
 
