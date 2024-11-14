@@ -51,7 +51,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
               children: [
                 CameraPreview(_controller),
                 Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [Colors.black54, Colors.transparent],
                       begin: Alignment.bottomCenter,

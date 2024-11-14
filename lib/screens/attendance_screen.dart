@@ -6,6 +6,7 @@ import 'package:gmda_hr/controllers/attendance_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
+import 'package:gmda_hr/common/helper.dart';
 
 class AttendanceScreen extends StatelessWidget {
   const AttendanceScreen({super.key});
@@ -41,7 +42,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
       apiCallStatus: controller.apiStatus,
       successWidget: Scaffold(
         appBar: AppBar(
-          title: Text('Attendance'),
+          title: const Text('Attendance'),
           centerTitle: true,
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         ),
@@ -111,7 +112,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
               ),
               const SizedBox(height: 8.0),
 
-              Container(
+              SizedBox(
                 height: 350,
                 child: TableCalendar(
                   availableCalendarFormats: const {
@@ -207,7 +208,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                           message: 'In Time: ${attendance.inTime ?? "N/A"}\n'
                               'Out Time: ${attendance.outTime ?? "N/A"}\n'
                               'Working Hours: ${attendance.workingHour ?? "N/A"}\n'
-                              'Overtime Hours: ${attendance.overtime ?? "N/A"}\n'
+                              // 'Overtime Hours: ${attendance.overtime ?? "N/A"}\n'
                               'Remarks: ${attendance.remarks ?? "N/A"}\n'
                               'Admin Status: ${attendance.status}',
                           child: Container(
@@ -305,21 +306,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
   }
 
   String _getMonthName(int index) {
-    const monthNames = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December'
-    ];
-    return monthNames[index];
+    return Helper.getMonthName(index);
   }
 
   Widget _buildLegendItem(Color color, String label) {
