@@ -112,7 +112,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
               const SizedBox(height: 8.0),
 
               Container(
-                height: 400,
+                height: 350,
                 child: TableCalendar(
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
@@ -230,6 +230,11 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                 ),
               ),
 
+              // Move the chart to the bottom
+              const SizedBox(height: 16.0),
+              _buildAttendanceChart(controller),
+              const SizedBox(height: 16.0),
+
               // Summary Section
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -245,32 +250,29 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                       children: [
                         _buildSummaryItem(
                           context,
-                          'Total Present',
+                          'Present',
                           controller.totalPresent.toString(),
                           Colors.green,
                         ),
                         _buildSummaryItem(
                           context,
-                          'Total Absent',
+                          'Absent',
                           controller.totalAbsent.toString(),
                           Colors.red,
                         ),
                         _buildSummaryItem(
                           context,
-                          'Total Leave',
+                          'Leave',
                           controller.totalLeave.toString(),
                           Colors.blue,
                         ),
+                        _buildSummaryItem(context, "Holidays",
+                            controller.totalHolidays.toString(), Colors.orange),
                       ],
                     ),
                   ),
                 ),
               ),
-
-              // Move the chart to the bottom
-              const SizedBox(height: 16.0),
-              _buildAttendanceChart(controller),
-              const SizedBox(height: 16.0),
             ],
           ),
         ),
