@@ -123,8 +123,8 @@ class ZoneController extends ChangeNotifier {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Wi-Fi Connection Required'),
-          content: Text('Please connect to the office Wi-Fi.'),
+          title: const Text('Wi-Fi Connection Required'),
+          content: const Text('Please connect to the office Wi-Fi.'),
           actions: [
             TextButton(
               onPressed: () async {
@@ -153,7 +153,7 @@ class ZoneController extends ChangeNotifier {
                 //   debugPrint('Unable to open settings on this platform.');
                 // }
               },
-              child: Text('OK'),
+              child: const Text('OK'),
             ),
           ],
         );

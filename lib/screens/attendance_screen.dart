@@ -327,7 +327,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
   }
 
   Widget _buildAttendanceChart(AttendanceController controller) {
-    return Container(
+    return SizedBox(
       height: 250,
       child: BarChart(
         BarChartData(

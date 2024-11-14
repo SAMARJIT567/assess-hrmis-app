@@ -4,6 +4,7 @@ import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:pretty_logger/pretty_logger.dart';
 
 class HomeController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -35,10 +36,10 @@ class HomeController extends ChangeNotifier {
       }
 
       try {
-        final response = await ApiBaseHelper.get(
+        await ApiBaseHelper.get(
             '${dotenv.env['AUTH_APP']}${dotenv.env['CHECK_AUTH']}');
       } on DioException catch (error) {
-        print("Im here");
+        PLog.info("Im here");
         switch (error.type) {
           case DioExceptionType.connectionError:
             _apiStatus = ApiCallStatus.networkError;
