@@ -188,6 +188,17 @@ class ZoneController extends ChangeNotifier {
 
   Future<AttendanceResult> submitAttendance(BuildContext context) async {
     // need to check wifi also
+
+    final info = NetworkInfo();
+    String? bssid = await info.getWifiBSSID() ?? '';
+
+    PLog.info("user ssid ${bssid} zone bssid: ${_currentZone?.bssid}");
+    if (bssid != _currentZone?.bssid) {
+      // Show a popup if the bssid does not match
+      _showWifiPopup(context);
+      return AttendanceResult.error('Not connected to Office Wi-Fi');
+    }
+
     if (_currentZone == null || _currentLocation == null) {
       return AttendanceResult.error(
           'Current zone or location is not available.');
