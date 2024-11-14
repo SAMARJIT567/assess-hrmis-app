@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -131,16 +132,10 @@ class ZoneController extends ChangeNotifier {
                 Uri uri;
 
                 if (Platform.isAndroid) {
-                  uri = Uri.parse(
-                      'wifi:'); // Attempt to open Wi-Fi settings on Android
-                  if (!await launchUrl(uri)) {
-                    // If Wi-Fi URI fails, fall back to general settings
-                    uri = Uri.parse(
-                        'package:com.android.settings'); // for Android devices
-                    if (!await launchUrl(uri)) {
-                      uri = Uri.parse('settings:');
-                    }
-                  }
+                  const intent = AndroidIntent(
+                    action: 'android.settings.WIFI_SETTINGS',
+                  );
+                  await intent.launch();
                 } else if (Platform.isIOS) {
                   // iOS: Open general settings as Wi-Fi settings cannot be accessed directly
                   uri = Uri.parse('app-settings:');
