@@ -15,6 +15,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:pretty_logger/pretty_logger.dart'; // Import the new screen
 import 'package:image/image.dart' as img;
+import 'package:url_launcher/url_launcher.dart';
 
 class ZoneController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -115,17 +116,47 @@ class ZoneController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _showWifiPopup(BuildContext context) {
+  void _showWifiPopup(BuildContext context) async {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Wi-Fi Connection Required'),
           content: Text('Please connect to the office Wi-Fi.'),
           actions: [
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(context).pop();
+                Uri uri;
+
+                if (Platform.isAndroid) {
+                  uri = Uri.parse(
+                      'wifi:'); // Attempt to open Wi-Fi settings on Android
+                  if (!await launchUrl(uri)) {
+                    // If Wi-Fi URI fails, fall back to general settings
+                    uri = Uri.parse(
+                        'package:com.android.settings'); // for Android devices
+                    if (!await launchUrl(uri)) {
+                      uri = Uri.parse('settings:');
+                    }
+                  }
+                } else if (Platform.isIOS) {
+                  // iOS: Open general settings as Wi-Fi settings cannot be accessed directly
+                  uri = Uri.parse('app-settings:');
+                  if (!await launchUrl(uri)) {
+                    debugPrint('Unable to open iOS settings.');
+                  }
+                } else {
+                  debugPrint('Platform not supported for opening settings.');
+                }
+
+                // Attempt to launch the final URI if set
+                // if (uri != null && await canLaunchUrl(uri)) {
+                //   await launchUrl(uri);
+                // } else {
+                //   debugPrint('Unable to open settings on this platform.');
+                // }
               },
               child: Text('OK'),
             ),
@@ -156,6 +187,7 @@ class ZoneController extends ChangeNotifier {
   }
 
   Future<AttendanceResult> submitAttendance(BuildContext context) async {
+    // need to check wifi also
     if (_currentZone == null || _currentLocation == null) {
       return AttendanceResult.error(
           'Current zone or location is not available.');

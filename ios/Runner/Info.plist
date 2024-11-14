@@ -57,5 +57,14 @@
 	<string>This app needs access to location when in background to track your presence in office zones.</string>
 	<key>com.apple.developer.networking.wifi-info</key>
 	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+	<string>tel</string>
+	<string>mailto</string>
+	<string>https</string>
+	<string>http</string>
+	<string>app-settings</string> <!-- Needed for iOS settings access -->
+	</array>
+
 </dict>
 </plist>
