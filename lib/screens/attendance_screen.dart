@@ -4,6 +4,7 @@ import 'package:gmda_hr/models/models.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/controllers/attendance_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
 
 class AttendanceScreen extends StatelessWidget {
@@ -44,7 +45,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
           centerTitle: true,
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         ),
-        body: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
@@ -110,7 +111,8 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
               ),
               const SizedBox(height: 8.0),
 
-              Expanded(
+              Container(
+                height: 400,
                 child: TableCalendar(
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
@@ -228,16 +230,16 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                 ),
               ),
 
-              // Summary Section moved below the calendar
+              // Summary Section
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Card(
-                  elevation: 4,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.all(8.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
@@ -264,6 +266,11 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   ),
                 ),
               ),
+
+              // Move the chart to the bottom
+              const SizedBox(height: 16.0),
+              _buildAttendanceChart(controller),
+              const SizedBox(height: 16.0),
             ],
           ),
         ),
@@ -327,6 +334,59 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
         const SizedBox(width: 4),
         Text(label, style: const TextStyle(fontSize: 12)),
       ],
+    );
+  }
+
+  Widget _buildAttendanceChart(AttendanceController controller) {
+    return Container(
+      height: 250,
+      child: BarChart(
+        BarChartData(
+          titlesData: FlTitlesData(
+            leftTitles: const AxisTitles(drawBelowEverything: true),
+            bottomTitles: const AxisTitles(drawBelowEverything: true),
+            topTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                getTitlesWidget: (value, meta) {
+                  switch (value.toInt()) {
+                    case 0:
+                      return const Text('Present');
+                    case 1:
+                      return const Text('Absent');
+                    case 2:
+                      return const Text('Leave');
+                    case 3:
+                      return const Text('Holidays');
+                    default:
+                      return const Text('');
+                  }
+                },
+              ),
+            ),
+          ),
+          borderData: FlBorderData(show: false),
+          barGroups: [
+            BarChartGroupData(x: 0, barRods: [
+              BarChartRodData(
+                  toY: controller.totalPresent.toDouble(), color: Colors.green),
+            ]),
+            BarChartGroupData(x: 1, barRods: [
+              BarChartRodData(
+                  toY: controller.totalAbsent.toDouble(), color: Colors.red),
+            ]),
+            BarChartGroupData(x: 2, barRods: [
+              BarChartRodData(
+                  toY: controller.totalLeave.toDouble(), color: Colors.blue),
+            ]),
+            BarChartGroupData(x: 3, barRods: [
+              BarChartRodData(
+                  toY: controller.totalHolidays.toDouble(),
+                  color: Colors.orange),
+            ]),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -20,6 +20,7 @@ class AttendanceController extends ChangeNotifier {
   int get totalPresent => _totalPresent;
   int get totalAbsent => _totalAbsent;
   int get totalLeave => _totalLeave;
+  int get totalHolidays => _totalHolidays;
 
   Future<void> fetchAttendance() async {
     _apiStatus = ApiCallStatus.loading;
