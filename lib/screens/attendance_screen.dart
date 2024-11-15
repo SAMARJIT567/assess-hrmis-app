@@ -147,10 +147,12 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                       PLog.info(
                           "week day: ${date.weekday}, controller weekend days: ${controller.weekendDays}");
 
-                      bool isHoliday = controller.holidays.any((holiday) =>
-                          holiday.year == date.year &&
-                          holiday.month == date.month &&
-                          holiday.day == date.day);
+                      bool isHoliday = controller.isShift
+                          ? false // No holidays if isShift is true
+                          : controller.holidays.any((holiday) =>
+                              holiday.year == date.year &&
+                              holiday.month == date.month &&
+                              holiday.day == date.day);
 
                       Attendance attendance =
                           controller.attendanceList.firstWhere(

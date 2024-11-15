@@ -13,6 +13,8 @@ class AttendanceController extends ChangeNotifier {
   int _totalHolidays = 0;
   int _totalAbsent = 0;
   int _totalLeave = 0;
+  Roster? _roster;
+  bool isShift = false;
 
   ApiCallStatus get apiStatus => _apiStatus;
   List<Attendance> get attendanceList => _attendanceList;
@@ -21,6 +23,7 @@ class AttendanceController extends ChangeNotifier {
   int get totalAbsent => _totalAbsent;
   int get totalLeave => _totalLeave;
   int get totalHolidays => _totalHolidays;
+  Roster? get roster => _roster;
 
   String _weekendDay = 'Sunday';
 
@@ -48,6 +51,14 @@ class AttendanceController extends ChangeNotifier {
 
         final List<dynamic> holidayData = response.data['holiday'];
         _holidays = holidayData.map((date) => DateTime.parse(date)).toList();
+
+        if (response.data['roster'] != null) {
+          _roster = Roster.fromJson(response.data['roster']);
+          isShift = true;
+        } else {
+          _roster = null;
+          isShift = false;
+        }
 
         setWeekend(response.data['weekend']);
         weekendDays =
@@ -84,6 +95,14 @@ class AttendanceController extends ChangeNotifier {
         final List<dynamic> holidayData = response.data['holiday'];
         _holidays = holidayData.map((date) => DateTime.parse(date)).toList();
 
+        if (response.data['roster'] != null) {
+          _roster = Roster.fromJson(response.data['roster']);
+          isShift = true;
+        } else {
+          _roster = null;
+          isShift = false;
+        }
+
         setWeekend(response.data['weekend']);
         weekendDays =
             _convertWeekendStringToDayNumbers(response.data['weekend']);
@@ -119,9 +138,6 @@ class AttendanceController extends ChangeNotifier {
     int weekendDay = _getWeekendDayFromString(_weekendDay);
 
     // Filter holidays up to the current date
-    /**
-     * TODO: If duty type shift then no holiday. Need to change in controller and view.
-     */
     _holidays = _holidays
         .where(
             (holiday) => holiday.isBefore(now) || holiday.isAtSameMomentAs(now))
@@ -132,6 +148,10 @@ class AttendanceController extends ChangeNotifier {
         _holidays.where((holiday) => holiday.weekday == weekendDay).length;
 
     _totalHolidays -= holidaysOnWeekends;
+
+    if (isShift) {
+      _totalHolidays = 0;
+    }
 
     int totalWeekends = 0;
     for (int day = 1; day <= totalDaysUntilToday; day++) {
@@ -185,7 +205,6 @@ class AttendanceController extends ChangeNotifier {
         return [DateTime.sunday];
       case "Saturday, Sunday":
         return [DateTime.saturday, DateTime.sunday];
-      // Add more cases if needed
       default:
         return [];
     }
