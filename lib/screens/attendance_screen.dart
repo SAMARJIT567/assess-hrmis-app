@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
+import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/controllers/attendance_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -121,7 +122,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   firstDay: DateTime(selectedYear, selectedMonth, 1),
                   lastDay: DateTime(selectedYear, selectedMonth + 1, 0),
                   focusedDay: focusedDay,
-                  weekendDays: const [DateTime.saturday, DateTime.sunday],
+                  weekendDays: controller.weekendDays,
                   calendarStyle: CalendarStyle(
                     todayDecoration: BoxDecoration(
                       color: Colors.blueGrey,
@@ -140,8 +141,11 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   ),
                   calendarBuilders: CalendarBuilders(
                     defaultBuilder: (context, date, events) {
-                      bool isWeekend = date.weekday == DateTime.saturday ||
-                          date.weekday == DateTime.sunday;
+                      bool isWeekend =
+                          controller.weekendDays.contains(date.weekday);
+
+                      PLog.info(
+                          "week day: ${date.weekday}, controller weekend days: ${controller.weekendDays}");
 
                       bool isHoliday = controller.holidays.any((holiday) =>
                           holiday.year == date.year &&
