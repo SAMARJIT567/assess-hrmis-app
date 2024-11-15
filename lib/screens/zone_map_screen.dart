@@ -31,7 +31,7 @@ class _ZoneMapScreenContent extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Zone Map'),
           centerTitle: true,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          backgroundColor: colorScheme.primaryContainer,
         ),
         body: Stack(
           children: [
@@ -43,10 +43,8 @@ class _ZoneMapScreenContent extends StatelessWidget {
                 maxZoom: 30,
               ),
               children: [
-                //https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  // subdomains: const ['a', 'b', 'c'],
                 ),
                 PolygonLayer(
                   polygons: controller.zones
@@ -113,50 +111,47 @@ class _ZoneMapScreenContent extends StatelessWidget {
                 bottom: 16,
                 left: 16,
                 right: 16,
-                child: Column(
-                  children: [
-                    Card(
-                      elevation: 4,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Current Zone: ${controller.currentZone!.name}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
+                child: Card(
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.location_on,
+                          color: colorScheme.primary,
+                          size: 40,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Current Zone: ${controller.currentZone!.name}',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 8),
-                            ElevatedButton(
-                              onPressed: () async {
-                                final result =
-                                    await controller.submitAttendance(context);
-                                if (result.success) {
-                                  showCustomSnackBar(
-                                      context, result.message, true);
-                                } else {
-                                  showCustomSnackBar(
-                                      context, result.message, false);
-                                }
-                              },
-                              child: const Text('Submit Attendance'),
-                            ),
-                          ],
+                          textAlign: TextAlign.center,
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final result =
+                                await controller.submitAttendance(context);
+                            if (result.success) {
+                              showCustomSnackBar(context, result.message, true);
+                            } else {
+                              showCustomSnackBar(
+                                  context, result.message, false);
+                            }
+                          },
+                          child: const Text('Submit Attendance'),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
           ],
