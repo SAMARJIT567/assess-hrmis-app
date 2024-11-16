@@ -13,7 +13,7 @@ class ProfileController extends ChangeNotifier {
   Employee? get employee => _employee;
   User? get user => _user;
 
-  Future<void> fetchProfile(int userId) async {
+  Future<void> fetchProfile() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
 

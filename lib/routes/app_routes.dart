@@ -16,6 +16,6 @@ class AppRoutes {
     leave: (context) => const LeaveScreen(),
     zoneMap: (context) => const ZoneMapScreen(),
     attendance: (context) => const AttendanceScreen(),
-    profile: (context) => const ProfileScreen(userId: 1),
+    profile: (context) => const ProfileScreen(),
   };
 }

@@ -5,14 +5,12 @@ import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ProfileScreen extends StatelessWidget {
-  final int userId;
-
-  const ProfileScreen({super.key, required this.userId});
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => ProfileController()..fetchProfile(userId),
+      create: (context) => ProfileController()..fetchProfile(),
       child: const _ProfileScreenContent(),
     );
   }
