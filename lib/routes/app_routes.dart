@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/screens/screens.dart';
+import 'package:gmda_hr/screens/profile_screen.dart';
 
 class AppRoutes {
   static const String home = "/";
@@ -7,6 +8,7 @@ class AppRoutes {
   static const String leave = "/leave";
   static const String zoneMap = "/zone-map";
   static const String attendance = "/attendance";
+  static const String profile = "/profile";
 
   static final Map<String, WidgetBuilder> routes = {
     login: (context) => const LoginScreen(),
@@ -14,5 +16,6 @@ class AppRoutes {
     leave: (context) => const LeaveScreen(),
     zoneMap: (context) => const ZoneMapScreen(),
     attendance: (context) => const AttendanceScreen(),
+    profile: (context) => const ProfileScreen(userId: 1),
   };
 }

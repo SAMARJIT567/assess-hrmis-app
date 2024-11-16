@@ -169,6 +169,20 @@ class _HomeScreenContent extends StatelessWidget {
             title: 'Email',
             value: user.email,
           ),
+          const SizedBox(height: 16), // Add some space before the button
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () {
+                Helper.navigateWithFadeTransition(
+                  context,
+                  AppRoutes.profile,
+                  null,
+                );
+              },
+              child: const Text('View More'),
+            ),
+          ),
           const SizedBox(height: 24),
           _buildQuickActions(context),
         ],
