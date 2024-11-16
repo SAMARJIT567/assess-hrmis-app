@@ -34,3 +34,14 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+class ProfileResult {
+  final bool success;
+  final String message;
+
+  ProfileResult.success()
+      : success = true,
+        message = 'Attendance submitted successfully';
+
+  ProfileResult.error(this.message) : success = false;
+}
