@@ -144,8 +144,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                       bool isWeekend =
                           controller.weekendDays.contains(date.weekday);
 
-                      PLog.info(
-                          "week day: ${date.weekday}, controller weekend days: ${controller.weekendDays}");
+                      // PLog.info("week day: ${date.weekday}, controller weekend days: ${controller.weekendDays}");
 
                       bool isHoliday = controller.isShift
                           ? false // No holidays if isShift is true

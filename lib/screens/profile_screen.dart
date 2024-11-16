@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
-import 'package:gmda_hr/common/common.dart';
-import 'package:gmda_hr/models/models.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

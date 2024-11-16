@@ -8,7 +8,6 @@ import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:dio/dio.dart';
 import 'package:camera/camera.dart';
-import 'package:gmda_hr/ui/ui.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
@@ -102,7 +101,7 @@ class ZoneController extends ChangeNotifier {
           final info = NetworkInfo();
           String? bssid = await info.getWifiBSSID() ?? '';
 
-          PLog.info("user ssid ${bssid} zone bssid: ${zone.bssid}");
+          PLog.info("user ssid $bssid zone bssid: ${zone.bssid}");
           if (bssid != zone.bssid) {
             // Show a popup if the bssid does not match
             _showWifiPopup(context);
@@ -187,7 +186,7 @@ class ZoneController extends ChangeNotifier {
     final info = NetworkInfo();
     String? bssid = await info.getWifiBSSID() ?? '';
 
-    PLog.info("user ssid ${bssid} zone bssid: ${_currentZone?.bssid}");
+    PLog.info("user ssid $bssid zone bssid: ${_currentZone?.bssid}");
     if (bssid != _currentZone?.bssid) {
       // Show a popup if the bssid does not match
       _showWifiPopup(context);
