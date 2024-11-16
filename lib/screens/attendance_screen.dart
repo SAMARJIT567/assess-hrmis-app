@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
-import 'package:pretty_logger/pretty_logger.dart';
+// import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/controllers/attendance_controller.dart';
 import 'package:table_calendar/table_calendar.dart';
