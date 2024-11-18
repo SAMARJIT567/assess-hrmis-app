@@ -90,7 +90,7 @@ class ZoneController extends ChangeNotifier {
             return AlertDialog(
               title: const Text('Mock Location Detected'),
               content: const Text(
-                  'Please disable mock location/fake GPS app to use this feature.'),
+                  'Please disable mock location/fake GPS app.'),
               actions: [
                 TextButton(
                   onPressed: () {
