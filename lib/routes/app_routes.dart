@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/screens/screens.dart';
-import 'package:gmda_hr/screens/profile_screen.dart';
 
 class AppRoutes {
   static const String home = "/";
