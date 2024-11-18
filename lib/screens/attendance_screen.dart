@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
-// import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
-import 'package:gmda_hr/controllers/attendance_controller.dart';
+import 'package:gmda_hr/controllers/controllers.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
-import 'package:gmda_hr/common/helper.dart';
+import 'package:gmda_hr/ui/ui.dart';
 
 class AttendanceScreen extends StatelessWidget {
   const AttendanceScreen({super.key});

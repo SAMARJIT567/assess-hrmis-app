@@ -13,7 +13,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:gmda_hr/screens/screens.dart';
-import 'package:pretty_logger/pretty_logger.dart'; // Import the new screen
+import 'package:pretty_logger/pretty_logger.dart';
 import 'package:image/image.dart' as img;
 import 'package:url_launcher/url_launcher.dart';
 

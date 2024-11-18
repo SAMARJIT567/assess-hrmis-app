@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
-import 'package:gmda_hr/controllers/home_controller.dart';
+import 'package:gmda_hr/controllers/controllers.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:gmda_hr/ui/ui.dart';
