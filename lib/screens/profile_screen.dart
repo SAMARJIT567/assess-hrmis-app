@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
-import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/ui/ui.dart';
-import 'package:gmda_hr/common/common.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ProfileScreen extends StatelessWidget {
