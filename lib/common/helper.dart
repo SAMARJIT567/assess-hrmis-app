@@ -91,35 +91,6 @@ class Helper {
     );
   }
 
-  // Future<bool> storeUserData(User? user) async {
-  //   try {
-  //     if (user != null) {
-  //       await SessionManagerServcie().saveUserId(user.id.toString());
-  //       await SessionManagerServcie().saveUserFullName(user.name);
-  //       await SessionManagerServcie().saveUserPhone(user.phoneNo);
-  //       await SessionManagerServcie().saveUserEmail(user.email);
-  //       await SessionManagerServcie()
-  //           .saveUserCountryId(user.countryId.toString());
-  //       await SessionManagerServcie().saveUserProvince(user.province);
-  //       return true;
-  //     } else {
-  //       return false;
-  //     }
-  //   } catch (e) {
-  //     PLog.error("Error storing user data: $e");
-  //     return false;
-  //   }
-  // }
-
-  Future<bool> storeCounts() async {
-    try {
-      return true;
-    } catch (e) {
-      PLog.error("Error storing user data: $e");
-      return false;
-    }
-  }
-
   static String getMonthName(int index) {
     const monthNames = [
       'January',
