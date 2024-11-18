@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
+import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
-import 'package:gmda_hr/ui/widgets/api_handle_ui_widgets.dart';
+import 'package:gmda_hr/ui/ui.dart';
+import 'package:gmda_hr/common/common.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -39,7 +41,7 @@ class _ProfileScreenContent extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 50,
                   backgroundImage: NetworkImage(
-                      "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP']}${controller.employee?.profilePath}"),
+                      "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"),
                 ),
               ),
               const SizedBox(height: 20),

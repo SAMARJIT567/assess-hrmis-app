@@ -22,6 +22,12 @@ class ProfileController extends ChangeNotifier {
         '${dotenv.env['AUTH_APP']}${dotenv.env['PROFILE']}',
       );
       if (response.statusCode == 200) {
+        if ((response.data['employee']) == null) {
+          _apiStatus = ApiCallStatus.empty;
+          notifyListeners();
+
+          return;
+        }
         _employee = Employee.fromJson(response.data['employee']);
         _user = User.fromJson(response.data['user']);
         _apiStatus = ApiCallStatus.success;
