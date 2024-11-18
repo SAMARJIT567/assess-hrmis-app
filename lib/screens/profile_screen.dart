@@ -31,84 +31,187 @@ class _ProfileScreenContent extends StatelessWidget {
           centerTitle: true,
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: ListView(
+        body: SingleChildScrollView(
+          child: Column(
             children: [
-              Center(
-                child: CircleAvatar(
-                  radius: 50,
-                  backgroundImage: NetworkImage(
-                      "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"),
+              // Profile Header Section
+              Container(
+                width: double.infinity,
+                height: MediaQuery.of(context).size.height * 0.3,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(32),
+                    bottomRight: Radius.circular(32),
+                  ),
+                ),
+                child: SafeArea(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.2),
+                            ),
+                            child: CircleAvatar(
+                              radius: 55,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              child: CircleAvatar(
+                                radius: 50,
+                                backgroundImage: NetworkImage(
+                                    "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        controller.user?.name ?? 'N/A',
+                        style:
+                            Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        controller.user?.email ?? 'N/A',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              Text(
-                'Name: ${controller.user?.name}',
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Email: ${controller.user?.email}',
-                style: const TextStyle(fontSize: 18, color: Colors.grey),
-              ),
-              const SizedBox(height: 20),
-              _buildProfileSection(
-                title: 'Employee Code',
-                value: controller.employee?.code,
-              ),
-              _buildProfileSection(
-                title: 'First Name',
-                value: controller.employee?.firstName,
-              ),
-              _buildProfileSection(
-                title: 'Last Name',
-                value: controller.employee?.lastName,
-              ),
-              _buildProfileSection(
-                title: 'Date of Birth',
-                value:
-                    controller.employee?.dob.toLocal().toString().split(' ')[0],
-              ),
-              _buildProfileSection(
-                title: 'Gender',
-                value: controller.employee?.gender,
-              ),
-              _buildProfileSection(
-                title: 'Mobile Number',
-                value: controller.employee?.mobileNumber,
-              ),
-              _buildProfileSection(
-                title: 'Address',
-                value:
-                    '${controller.employee?.presentAddress1}, ${controller.employee?.presentCity}',
-              ),
-              _buildProfileSection(
-                title: 'Blood Group',
-                value: controller.employee?.bloodGroup,
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'More Details',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+
+              // Personal Information Section
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionTitle(context, 'Personal Information'),
+                    Card(
+                      elevation: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            _buildProfileSection(
+                              title: 'Employee Code',
+                              value: controller.employee?.code,
+                              icon: Icons.badge,
+                            ),
+                            _buildDivider(),
+                            _buildProfileSection(
+                              title: 'Full Name',
+                              value:
+                                  '${controller.employee?.firstName} ${controller.employee?.lastName}',
+                              icon: Icons.person,
+                            ),
+                            _buildDivider(),
+                            _buildProfileSection(
+                              title: 'Date of Birth',
+                              value: controller.employee?.dob
+                                  .toLocal()
+                                  .toString()
+                                  .split(' ')[0],
+                              icon: Icons.cake,
+                            ),
+                            _buildDivider(),
+                            _buildProfileSection(
+                              title: 'Gender',
+                              value: controller.employee?.gender,
+                              icon: Icons.people,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-              ),
-              _buildProfileSection(
-                title: 'Designation',
-                value: controller.employee?.appointmentType,
-              ),
-              _buildProfileSection(
-                title: 'Joining Date',
-                value: controller.employee?.datetimeOfJoining
-                    ?.toLocal()
-                    .toString()
-                    .split(' ')[0],
-              ),
-              _buildProfileSection(
-                title: 'Spouse Name',
-                value: controller.employee?.spouseName,
+                    const SizedBox(height: 24),
+                    _buildSectionTitle(context, 'Contact Information'),
+                    Card(
+                      elevation: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            _buildProfileSection(
+                              title: 'Mobile Number',
+                              value: controller.employee?.mobileNumber,
+                              icon: Icons.phone,
+                            ),
+                            _buildDivider(),
+                            _buildProfileSection(
+                              title: 'Address',
+                              value:
+                                  '${controller.employee?.presentAddress1}, ${controller.employee?.presentCity}',
+                              icon: Icons.location_on,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _buildSectionTitle(context, 'Work Information'),
+                    Card(
+                      elevation: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            _buildProfileSection(
+                              title: 'Designation',
+                              value: controller.employee?.appointmentType,
+                              icon: Icons.work,
+                            ),
+                            _buildDivider(),
+                            _buildProfileSection(
+                              title: 'Joining Date',
+                              value: controller.employee?.datetimeOfJoining
+                                  ?.toLocal()
+                                  .toString()
+                                  .split(' ')[0],
+                              icon: Icons.calendar_today,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _buildSectionTitle(context, 'Additional Information'),
+                    Card(
+                      elevation: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            _buildProfileSection(
+                              title: 'Blood Group',
+                              value: controller.employee?.bloodGroup,
+                              icon: Icons.bloodtype,
+                            ),
+                            _buildDivider(),
+                            _buildProfileSection(
+                              title: 'Spouse Name',
+                              value: controller.employee?.spouseName,
+                              icon: Icons.family_restroom,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ],
           ),
@@ -117,22 +220,60 @@ class _ProfileScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileSection({required String title, String? value}) {
+  Widget _buildProfileSection({
+    required String title,
+    String? value,
+    IconData? icon,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
-          Text(
-            value ?? 'N/A',
-            style: const TextStyle(fontSize: 16, color: Colors.black54),
+          if (icon != null) ...[
+            Icon(icon, size: 20, color: Colors.grey[600]),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
+                ),
+                Text(
+                  value ?? 'N/A',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.grey[700],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+      ),
+    );
+  }
+
+  Widget _buildDivider() {
+    return const Divider(height: 1, thickness: 0.5);
   }
 }
