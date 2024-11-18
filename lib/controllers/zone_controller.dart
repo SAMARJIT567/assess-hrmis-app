@@ -75,8 +75,12 @@ class ZoneController extends ChangeNotifier {
   Future<void> _updateLocation(BuildContext context) async {
     try {
       // Check if mock location is enabled might not work in iOS.
-      Position positionMock = await Geolocator.getCurrentPosition( desiredAccuracy: LocationAccuracy.high);
-      
+      Position positionMock = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+
       if (positionMock.isMocked) {
         // Show alert dialog for mock location
         showDialog(
@@ -85,7 +89,8 @@ class ZoneController extends ChangeNotifier {
           builder: (BuildContext context) {
             return AlertDialog(
               title: const Text('Mock Location Detected'),
-              content: const Text('Please disable mock location/fake GPS app to use this feature.'),
+              content: const Text(
+                  'Please disable mock location/fake GPS app to use this feature.'),
               actions: [
                 TextButton(
                   onPressed: () {
