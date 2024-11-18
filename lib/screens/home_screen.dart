@@ -163,7 +163,7 @@ class _HomeScreenContent extends StatelessWidget {
             title: 'Employee Code',
             value: user.empCode,
           ),
-          const SizedBox(height: 12),
+          // const SizedBox(height: 12),
           UserInfoCard(
             icon: Icons.email_outlined,
             title: 'Email',
