@@ -11,6 +11,9 @@ class User {
   final DateTime? deletedAt;
   final List<String> permissionIds;
   final List<String> roleIds;
+  final int? shiftId;
+  final int? roster;
+  final DateTime? lastRosterResetDt;
 
   User({
     required this.id,
@@ -23,6 +26,9 @@ class User {
     this.deletedAt,
     required this.permissionIds,
     required this.roleIds,
+    this.shiftId,
+    this.roster,
+    this.lastRosterResetDt,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -41,6 +47,11 @@ class User {
           : null,
       permissionIds: _parseStringList(json['permission_ids']),
       roleIds: _parseStringList(json['role_ids']),
+      shiftId: json['shift_id'] as int?,
+      roster: json['roster'] as int?,
+      lastRosterResetDt: json['last_roster_reset_dt'] != null
+          ? DateTime.parse(json['last_roster_reset_dt'])
+          : null,
     );
   }
 
@@ -56,6 +67,9 @@ class User {
       'deleted_at': deletedAt?.toIso8601String(),
       'permission_ids': permissionIds.toString(),
       'role_ids': roleIds.toString(),
+      'shift_id': shiftId,
+      'roster': roster,
+      'last_roster_reset_dt': lastRosterResetDt?.toIso8601String(),
     };
   }
 
