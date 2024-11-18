@@ -304,10 +304,10 @@ class ZoneController extends ChangeNotifier {
     String? imei;
     if (Platform.isAndroid) {
       AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-      imei = androidInfo.id; // Use id as a unique identifier
+      imei = androidInfo.id;
     } else if (Platform.isIOS) {
       IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
-      imei = iosInfo.identifierForVendor; // Use identifierForVendor for iOS
+      imei = iosInfo.identifierForVendor;
     }
     return imei ?? '';
   }
