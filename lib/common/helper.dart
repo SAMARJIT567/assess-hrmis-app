@@ -16,19 +16,6 @@ class Helper {
     return '$formattedHour:$formattedMinute';
   }
 
-  List<String>? getPropertyList(
-      Map<String, dynamic> json, String propertyName) {
-    if (json[propertyName] != null) {
-      dynamic value = json[propertyName];
-      if (value is List) {
-        return value.map((item) => item.toString()).toList();
-      } else {
-        return [value.toString()];
-      }
-    }
-    return null;
-  }
-
   Future<Position?> getLocation() async {
     var status = await Permission.location.request();
 
