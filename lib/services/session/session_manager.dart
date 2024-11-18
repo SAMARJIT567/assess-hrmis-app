@@ -94,10 +94,46 @@ class SessionManagerServcie {
     return await secureStorage.read(key: keyUserProvince);
   }
 
+  Future<void> saveUserShiftId(String? shiftId) async {
+    await secureStorage.write(key: keyUserShiftId, value: shiftId);
+  }
+
+  Future<void> saveUserRoster(String? roster) async {
+    await secureStorage.write(key: keyUserRoster, value: roster);
+  }
+
+  Future<void> saveUserLastRosterResetDt(String? lastRosterResetDt) async {
+    await secureStorage.write(
+        key: keyUserLastRosterResetDt, value: lastRosterResetDt);
+  }
+
+  Future<String?> getUserShiftId() async {
+    return await secureStorage.read(key: keyUserShiftId);
+  }
+
+  Future<String?> getUserRoster() async {
+    return await secureStorage.read(key: keyUserRoster);
+  }
+
+  Future<String?> getUserLastRosterResetDt() async {
+    return await secureStorage.read(key: keyUserLastRosterResetDt);
+  }
+
   Future<void> saveUserData(User user) async {
     await saveUserId(user.id.toString());
     await saveUserFullName(user.name);
     await saveUserEmail(user.email);
     await saveUserEmpCode(user.empCode);
+    
+    // Save new fields if they are not null
+    if (user.shiftId != null) {
+      await saveUserShiftId(user.shiftId.toString());
+    }
+    if (user.roster != null) {
+      await saveUserRoster(user.roster.toString());
+    }
+    if (user.lastRosterResetDt != null) {
+      await saveUserLastRosterResetDt(user.lastRosterResetDt!.toIso8601String());
+    }
   }
 }

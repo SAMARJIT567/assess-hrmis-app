@@ -22,6 +22,7 @@ class _ProfileScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return ApiHandleUiWidget(
       apiCallStatus: controller.apiStatus,
@@ -29,7 +30,7 @@ class _ProfileScreenContent extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Profile'),
           centerTitle: true,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          backgroundColor: colorScheme.primaryContainer,
         ),
         body: SingleChildScrollView(
           child: Column(
@@ -39,7 +40,7 @@ class _ProfileScreenContent extends StatelessWidget {
                 width: double.infinity,
                 height: MediaQuery.of(context).size.height * 0.3,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
+                  color: colorScheme.primaryContainer,
                   borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(32),
                     bottomRight: Radius.circular(32),
@@ -56,11 +57,11 @@ class _ProfileScreenContent extends StatelessWidget {
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withOpacity(0.2),
+                              color: colorScheme.onPrimaryContainer.withOpacity(0.2),
                             ),
                             child: CircleAvatar(
                               radius: 55,
-                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              backgroundColor: colorScheme.primary,
                               child: CircleAvatar(
                                 radius: 50,
                                 backgroundImage: NetworkImage(
@@ -76,7 +77,7 @@ class _ProfileScreenContent extends StatelessWidget {
                         style:
                             Theme.of(context).textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  color: colorScheme.onPrimaryContainer,
                                 ),
                       ),
                       const SizedBox(height: 8),
@@ -84,7 +85,7 @@ class _ProfileScreenContent extends StatelessWidget {
                         controller.user?.email ?? 'N/A',
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  color: colorScheme.onPrimaryContainer,
                                 ),
                       ),
                     ],
@@ -106,19 +107,22 @@ class _ProfileScreenContent extends StatelessWidget {
                         child: Column(
                           children: [
                             _buildProfileSection(
+                              context: context,
                               title: 'Employee Code',
                               value: controller.employee?.code,
                               icon: Icons.badge,
                             ),
-                            _buildDivider(),
+                            _buildDivider(context),
                             _buildProfileSection(
+                              context: context,
                               title: 'Full Name',
                               value:
                                   '${controller.employee?.firstName} ${controller.employee?.lastName}',
                               icon: Icons.person,
                             ),
-                            _buildDivider(),
+                            _buildDivider(context),
                             _buildProfileSection(
+                              context: context,
                               title: 'Date of Birth',
                               value: controller.employee?.dob
                                   .toLocal()
@@ -126,8 +130,9 @@ class _ProfileScreenContent extends StatelessWidget {
                                   .split(' ')[0],
                               icon: Icons.cake,
                             ),
-                            _buildDivider(),
+                            _buildDivider(context),
                             _buildProfileSection(
+                              context: context,
                               title: 'Gender',
                               value: controller.employee?.gender,
                               icon: Icons.people,
@@ -145,12 +150,14 @@ class _ProfileScreenContent extends StatelessWidget {
                         child: Column(
                           children: [
                             _buildProfileSection(
+                              context: context,
                               title: 'Mobile Number',
                               value: controller.employee?.mobileNumber,
                               icon: Icons.phone,
                             ),
-                            _buildDivider(),
+                            _buildDivider(context),
                             _buildProfileSection(
+                              context: context,
                               title: 'Address',
                               value:
                                   '${controller.employee?.presentAddress1}, ${controller.employee?.presentCity}',
@@ -169,12 +176,14 @@ class _ProfileScreenContent extends StatelessWidget {
                         child: Column(
                           children: [
                             _buildProfileSection(
+                              context: context,
                               title: 'Designation',
                               value: controller.employee?.appointmentType,
                               icon: Icons.work,
                             ),
-                            _buildDivider(),
+                            _buildDivider(context),
                             _buildProfileSection(
+                              context: context,
                               title: 'Joining Date',
                               value: controller.employee?.datetimeOfJoining
                                   ?.toLocal()
@@ -195,12 +204,14 @@ class _ProfileScreenContent extends StatelessWidget {
                         child: Column(
                           children: [
                             _buildProfileSection(
+                              context: context,
                               title: 'Blood Group',
                               value: controller.employee?.bloodGroup,
                               icon: Icons.bloodtype,
                             ),
-                            _buildDivider(),
+                            _buildDivider(context),
                             _buildProfileSection(
+                              context: context,
                               title: 'Spouse Name',
                               value: controller.employee?.spouseName,
                               icon: Icons.family_restroom,
@@ -221,16 +232,19 @@ class _ProfileScreenContent extends StatelessWidget {
   }
 
   Widget _buildProfileSection({
+    required BuildContext context,
     required String title,
     String? value,
     IconData? icon,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 20, color: Colors.grey[600]),
+            Icon(icon, size: 20, color: colorScheme.onSurfaceVariant),
             const SizedBox(width: 12),
           ],
           Expanded(
@@ -239,17 +253,17 @@ class _ProfileScreenContent extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: Colors.black87,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 Text(
                   value ?? 'N/A',
                   style: TextStyle(
                     fontSize: 15,
-                    color: Colors.grey[700],
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -273,7 +287,11 @@ class _ProfileScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider() {
-    return const Divider(height: 1, thickness: 0.5);
+  Widget _buildDivider(BuildContext context) {
+    return Divider(
+      height: 1,
+      thickness: 0.5,
+      color: Theme.of(context).colorScheme.outlineVariant,
+    );
   }
 }

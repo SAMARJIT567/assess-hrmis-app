@@ -6,3 +6,6 @@ const String keyUserPhone = "user_phone";
 const String keyUserEmail = "user_email";
 const String keyUserCountryId = "user_country_id";
 const String keyUserProvince = "user_province";
+const String keyUserShiftId = "user_shift_id";
+const String keyUserRoster = "user_roster";
+const String keyUserLastRosterResetDt = "user_last_roster_reset_dt";
