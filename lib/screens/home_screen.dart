@@ -4,7 +4,6 @@ import 'package:gmda_hr/controllers/controllers.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:gmda_hr/ui/ui.dart';
-import 'package:gmda_hr/widgets/user_info_card.dart';
 import 'package:pretty_logger/pretty_logger.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/routes/routes.dart';

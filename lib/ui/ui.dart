@@ -6,4 +6,5 @@ export 'widgets/api_widgets/empty_data_widget.dart';
 export 'widgets/api_widgets/loading_widget.dart';
 export 'widgets/api_widgets/network_error_widget.dart';
 export 'widgets/api_widgets/some_thing_error_widget.dart';
+export 'widgets/user_info_card.dart';
 export 'widgets/snackbar.dart';
