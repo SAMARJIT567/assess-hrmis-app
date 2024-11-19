@@ -6,16 +6,7 @@ import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/routes/routes.dart';
 
 class Helper {
-  String formatTime(TimeOfDay timeOfDay) {
-    int hour = timeOfDay.hour;
-    int minute = timeOfDay.minute;
-
-    String formattedHour = hour.toString().padLeft(2, '0');
-    String formattedMinute = minute.toString().padLeft(2, '0');
-
-    return '$formattedHour:$formattedMinute';
-  }
-
+  
   Future<Position?> getLocation() async {
     var status = await Permission.location.request();
 
@@ -94,5 +85,43 @@ class Helper {
       'December'
     ];
     return monthNames[index];
+  }
+
+  int getWeekendDayFromString(String day) {
+    switch (day) {
+      case 'Monday':
+        return DateTime.monday;
+      case 'Tuesday':
+        return DateTime.tuesday;
+      case 'Wednesday':
+        return DateTime.wednesday;
+      case 'Thursday':
+        return DateTime.thursday;
+      case 'Friday':
+        return DateTime.friday;
+      case 'Saturday':
+        return DateTime.saturday;
+      default:
+        return DateTime.sunday;
+    }
+  }
+
+  List<int> convertWeekendStringToDayNumbers(String weekend) {
+    switch (weekend) {
+      case "Monday":
+        return [DateTime.monday];
+      case "Tuesday":
+        return [DateTime.tuesday];
+      case "Wednesday":
+        return [DateTime.wednesday];
+      case "Thursday":
+        return [DateTime.thursday];
+      case "Friday":
+        return [DateTime.friday];
+      case "Saturday":
+        return [DateTime.saturday];
+      default:
+        return [DateTime.sunday];
+    }
   }
 }

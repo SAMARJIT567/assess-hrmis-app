@@ -62,7 +62,7 @@ class AttendanceController extends ChangeNotifier {
 
         setWeekend(response.data['weekend']);
         weekendDays =
-            _convertWeekendStringToDayNumbers(response.data['weekend']);
+            Helper().convertWeekendStringToDayNumbers(response.data['weekend']);
 
         DateTime now = DateTime.now();
         calculateAttendanceSummary(month: now.month, year: now.year);
@@ -105,7 +105,7 @@ class AttendanceController extends ChangeNotifier {
 
         setWeekend(response.data['weekend']);
         weekendDays =
-            _convertWeekendStringToDayNumbers(response.data['weekend']);
+            Helper().convertWeekendStringToDayNumbers(response.data['weekend']);
 
         PLog.info("In fetch month: $month $year");
         calculateAttendanceSummary(month: month, year: year);
@@ -135,7 +135,7 @@ class AttendanceController extends ChangeNotifier {
     }
 
     // Define the weekend day based on the database-provided weekend
-    int weekendDay = _getWeekendDayFromString(_weekendDay);
+    int weekendDay = Helper().getWeekendDayFromString(_weekendDay);
 
     // Filter holidays up to the current date
     _holidays = _holidays
@@ -166,47 +166,5 @@ class AttendanceController extends ChangeNotifier {
     _totalAbsent = totalDaysUntilToday - _totalPresent - _totalHolidays;
     _totalLeave = _attendanceList.where((att) => att.attendance == 'L').length;
     notifyListeners();
-  }
-
-  int _getWeekendDayFromString(String day) {
-    switch (day) {
-      case 'Monday':
-        return DateTime.monday;
-      case 'Tuesday':
-        return DateTime.tuesday;
-      case 'Wednesday':
-        return DateTime.wednesday;
-      case 'Thursday':
-        return DateTime.thursday;
-      case 'Friday':
-        return DateTime.friday;
-      case 'Saturday':
-        return DateTime.saturday;
-      default:
-        return DateTime.sunday;
-    }
-  }
-
-  List<int> _convertWeekendStringToDayNumbers(String weekend) {
-    switch (weekend) {
-      case "Monday":
-        return [DateTime.monday];
-      case "Tuesday":
-        return [DateTime.tuesday];
-      case "Wednesday":
-        return [DateTime.wednesday];
-      case "Thursday":
-        return [DateTime.thursday];
-      case "Friday":
-        return [DateTime.friday];
-      case "Saturday":
-        return [DateTime.saturday];
-      case "Sunday":
-        return [DateTime.sunday];
-      case "Saturday, Sunday":
-        return [DateTime.saturday, DateTime.sunday];
-      default:
-        return [];
-    }
   }
 }
