@@ -16,6 +16,17 @@ class LeaveController extends ChangeNotifier {
   List<LeaveType> get leaveTypes => _leaveTypes;
   List<LeaveAvailability> get leaveAvailability => _leaveAvailability;
 
+  /// Fetches all leave applications of the logged in user, leave types and
+  /// leave availability.
+  ///
+  /// This function first sets the [ApiCallStatus] to [ApiCallStatus.loading],
+  /// then sends a GET request to the leave API. The response is then parsed and
+  /// the leave applications, leave types and leave availability are updated. The
+  /// [ApiCallStatus] is then set to [ApiCallStatus.success] if the request is
+  /// successful, or [ApiCallStatus.error] if the request fails.
+  ///
+  /// The [LeaveController] notifies its listeners after the request is
+  /// completed.
   Future<void> fetchLeaves() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
@@ -49,6 +60,29 @@ class LeaveController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Submits a leave request to the server.
+  ///
+  /// This function sends a POST request with the given parameters to the leave
+  /// API. The response is then parsed and the result is returned. The
+  /// [ApiCallStatus] is also updated accordingly.
+  ///
+  /// The [LeaveController] notifies its listeners after the request is
+  /// completed.
+  ///
+  /// The parameters are:
+  ///
+  /// - [leaveTypeId]: The ID of the leave type.
+  /// - [startDate]: The start date of the leave period.
+  /// - [endDate]: The end date of the leave period.
+  /// - [isHalfDay]: A boolean indicating whether the leave is half a day.
+  /// - [halfDayDate]: The date of the half day leave, if applicable.
+  /// - [reason]: The reason for the leave.
+  /// - [attachmentPath]: The path of the attachment, if any.
+  ///
+  /// The function returns a [LeaveResult] which contains the result of the
+  /// request. If the request is successful, the [LeaveResult] will contain a
+  /// success message. If the request fails, the [LeaveResult] will contain an
+  /// error message.
   Future<LeaveResult> requestLeave({
     required String leaveTypeId,
     required DateTime startDate,
@@ -106,6 +140,11 @@ class LeaveController extends ChangeNotifier {
     }
   }
 
+  /// Handles a DioException and sets the appropriate ApiCallStatus. If the
+  /// error is a connection error, sets the ApiCallStatus to networkError. If
+  /// the error is a badResponse, sets the ApiCallStatus to empty. Otherwise,
+  /// sets the ApiCallStatus to error. Notifies the listeners and returns a
+  /// LeaveResult with the appropriate error message.
   LeaveResult _handleDioError(DioException error) {
     String errorMessage = 'Failed to submit leave request';
 

@@ -35,6 +35,8 @@ class AttendanceController extends ChangeNotifier {
 
   String get weekendDay => _weekendDay;
 
+  /// Fetches attendance data from the API and updates the controller's state
+  /// with the latest data.
   Future<void> fetchAttendance() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
@@ -78,6 +80,16 @@ class AttendanceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Fetches the attendance data for a given month and year.
+  ///
+  /// This function first sets the [ApiCallStatus] to [ApiCallStatus.loading],
+  /// then sends a GET request to the attendance API with the month and year as
+  /// query parameters. The response is then parsed and the attendance data is
+  /// updated. The [ApiCallStatus] is then set to [ApiCallStatus.success] if the
+  /// request is successful, or [ApiCallStatus.error] if the request fails.
+  ///
+  /// The [AttendanceController] notifies its listeners after the request is
+  /// completed.
   Future<void> fetchAttendanceByMonth(int month, int year) async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
@@ -121,6 +133,12 @@ class AttendanceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Calculates the total present, absent, leave and holidays for the given
+  /// month and year.
+  ///
+  /// [month] and [year] are optional parameters. If not provided, the current
+  /// month and year are used.
+  ///
   void calculateAttendanceSummary({int? month, int? year}) {
     _totalPresent =
         _attendanceList.where((att) => att.attendance == 'P').length;

@@ -33,6 +33,11 @@ class ZoneController extends ChangeNotifier {
     _startLocationTracking(context);
   }
 
+  /// Starts a periodic timer that updates the user's current location every 10
+  /// seconds. The timer is cancelled when the widget is disposed.
+  ///
+  /// The [context] is used to show a dialog if the user's mock location is enabled.
+  ///
   void _startLocationTracking(BuildContext context) {
     _locationTimer = Timer.periodic(const Duration(seconds: 10), (timer) async {
       await _updateLocation(context);
@@ -45,6 +50,14 @@ class ZoneController extends ChangeNotifier {
     super.dispose();
   }
 
+  /// Fetches the list of zones from the API and updates the [_zones] list.
+  ///
+  /// This function sets the [ApiCallStatus] to [ApiCallStatus.loading] and sends a GET
+  /// request to the zones API endpoint. If the request is successful, it updates the
+  /// [_zones] list with the fetched data and sets the [ApiCallStatus] to
+  /// [ApiCallStatus.success]. If the request fails, it sets the [ApiCallStatus] to
+  /// [ApiCallStatus.error] or [ApiCallStatus.networkError] based on the type of error.
+  /// The listeners are notified after the API call's completion.
   Future<void> fetchZones() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
@@ -72,6 +85,21 @@ class ZoneController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Periodically updates the user's location and checks if the user is in a
+  /// particular zone.
+  ///
+  /// This function is called every 10 seconds by the [_locationTimer]. It first
+  /// checks if the mock location is enabled. If it is, it shows an alert dialog
+  /// asking the user to disable mock location. If mock location is not enabled,
+  /// it requests the user's current location using the [Helper.getLocation]
+  /// function. If the location is successfully retrieved, it updates the
+  /// [_currentLocation] and calls [_checkZones] to check if the user is in a
+  /// particular zone. Finally, it notifies the listeners of the location change.
+  ///
+  /// This function is intended to be called by the [_locationTimer] only and
+  /// should not be called manually.
+  ///
+  /// The [context] is used to show a dialog if the user's mock location is enabled.
   Future<void> _updateLocation(BuildContext context) async {
     try {
       // Check if mock location is enabled might not work in iOS.
@@ -122,6 +150,18 @@ class ZoneController extends ChangeNotifier {
     }
   }
 
+  /// Checks if the user is in a particular zone.
+  ///
+  /// This function takes the [_currentLocation] and checks if it is inside any of
+  /// the [_zones]. If the user is inside a zone, it updates the [_currentZone]
+  /// and notifies the listeners. If the user is not in any zone, it sets the
+  /// [_currentZone] to null and notifies the listeners.
+  ///
+  /// This function is intended to be called by the [_locationTimer] only and
+  /// should not be called manually.
+  ///
+  /// The [context] is used to show a dialog if the user's bssid does not match
+  /// the zone's bssid.
   Future<void> _checkZones(BuildContext context) async {
     if (_currentLocation == null) return;
 
@@ -197,6 +237,14 @@ class ZoneController extends ChangeNotifier {
     );
   }
 
+  /// Check if a given point is inside a given polygon.
+  ///
+  /// Uses the "ray casting" algorithm to check if the point is inside the polygon.
+  /// This algorithm works by casting a ray from the point to the right and counting
+  /// the number of times the ray intersects with the edges of the polygon. If the
+  /// number of intersections is odd, the point is inside the polygon. If the number
+  /// of intersections is even, the point is outside the polygon.
+  ///
   bool _isPointInPolygon(LatLng point, List<LatLng> polygon) {
     bool isInside = false;
     int j = polygon.length - 1;
@@ -217,6 +265,20 @@ class ZoneController extends ChangeNotifier {
     return isInside;
   }
 
+  /// Submits attendance data to the server.
+  ///
+  /// This function first checks if the user is connected to the office Wi-Fi
+  /// and if the camera permission is granted. If either of these conditions
+  /// is not met, it returns an error.
+  ///
+  /// Then, it navigates to the camera preview screen and waits for the user
+  /// to take a photo. The photo is then compressed and sent to the server
+  /// along with the user's location, IMEI number, Wi-Fi information, and the
+  /// current zone's ID.
+  ///
+  /// The function returns the result of the server request. If the request
+  /// is successful, it returns [AttendanceResult.success]. Otherwise, it
+  /// returns [AttendanceResult.error] with an appropriate error message.
   Future<AttendanceResult> submitAttendance(BuildContext context) async {
     // need to check wifi also
 
@@ -281,6 +343,21 @@ class ZoneController extends ChangeNotifier {
     return result ?? AttendanceResult.error('Image capture not successful');
   }
 
+  /// Compress an image file to a smaller size.
+  ///
+  /// This function takes the path of an image file as input, loads the image,
+  /// resizes it to a width of 800 (optional), encodes it to JPEG format with
+  /// a quality of 85, and saves the compressed image to a new file. The path
+  /// of the compressed image file is returned as the result.
+  ///
+  /// The input image file is not modified.
+  ///
+  /// Args:
+  ///   [imagePath]: The path of the image file to be compressed.
+  ///
+  /// Returns:
+  ///   The path of the compressed image file.
+  ///
   Future<String> _compressImage(String imagePath) async {
     // Load the image
     final imageFile = img.decodeImage(File(imagePath).readAsBytesSync());
@@ -299,6 +376,10 @@ class ZoneController extends ChangeNotifier {
     return compressedImagePath;
   }
 
+  /// Retrieves the IMEI or device identifier.
+  ///
+  /// On Android, it fetches the device ID, and on iOS, it fetches the identifierForVendor.
+  /// Returns an empty string if the identifier is not available.
   Future<String?> _getImei() async {
     final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
     String? imei;
@@ -312,6 +393,19 @@ class ZoneController extends ChangeNotifier {
     return imei ?? '';
   }
 
+  /// Submits attendance data to the server.
+  ///
+  /// [imagePath]: The path of the compressed image file.
+  /// [location]: The user's current location.
+  /// [imei]: The user's device IMEI or identifier.
+  /// [ssid]: The user's current Wi-Fi SSID.
+  /// [bssid]: The user's current Wi-Fi BSSID.
+  /// [zoneId]: The ID of the zone the user is currently in.
+  ///
+  /// Returns:
+  ///   An [AttendanceResult] indicating the result of the request.
+  ///   If the request is successful, [AttendanceResult.success] is returned.
+  ///   Otherwise, [AttendanceResult.error] is returned with an appropriate error message.
   Future<AttendanceResult> _sendAttendanceData(
       String imagePath,
       Position location,

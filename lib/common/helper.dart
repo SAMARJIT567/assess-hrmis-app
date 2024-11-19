@@ -7,6 +7,16 @@ import 'package:gmda_hr/routes/routes.dart';
 
 class Helper {
   
+  /// Requests location permission and returns the current position of the device.
+  ///
+  /// If permission is granted, it will return the position of the device.
+  /// If permission is denied, it will return a [Position] with all values set to 0 and isMocked set to true.
+  ///
+  /// The [LocationSettings] used to request the position have the following values:
+  /// - [LocationAccuracy.high] to get the most accurate position possible.
+  /// - [distanceFilter] set to 10 meters to request a new position if the device moves more than 10 meters.
+  ///
+  /// If an exception occurs while requesting the position, it will return a [Position] with all values set to 0 and isMocked set to true.
   Future<Position?> getLocation() async {
     var status = await Permission.location.request();
 
@@ -55,6 +65,15 @@ class Helper {
     );
   }
 
+  /// Navigate to a route with a fade transition.
+  ///
+  /// This function pushes a new route onto the navigator that most tightly encloses the given [context].
+  ///
+  /// The new route is defined by the [routeName], which should be a key in the [AppRoutes.routes] map.
+  ///
+  /// The [arguments] are passed to the new route.
+  ///
+  /// The transition is a fade transition.
   static void navigateWithFadeTransition(
     BuildContext context,
     String routeName,
@@ -68,6 +87,13 @@ class Helper {
       ),
     );
   }
+
+  /// Returns the name of the month given by [index].
+  ///
+  /// [index] must be between 0 (inclusive) and 11 (inclusive).
+  ///
+  /// The month names are in English and are in the order of the Gregorian calendar.
+  ///
 
   static String getMonthName(int index) {
     const monthNames = [
@@ -87,6 +113,14 @@ class Helper {
     return monthNames[index];
   }
 
+  /// Returns the corresponding integer value for a given day of the week.
+  ///
+  /// The function takes a [day] as input, which should be the name of the day
+  /// in string format (e.g., 'Monday', 'Tuesday', etc.). It returns the integer
+  /// value representing the day of the week according to Dart's [DateTime] class.
+  ///
+  /// If the provided [day] does not match any of the recognized day names, the
+  /// function defaults to returning the integer value for Sunday.
   int getWeekendDayFromString(String day) {
     switch (day) {
       case 'Monday':
@@ -106,6 +140,17 @@ class Helper {
     }
   }
 
+  /// Converts a given [weekend] string to the corresponding list of integers
+  /// representing the day of the week according to Dart's [DateTime] class.
+  ///
+  /// The function takes a [weekend] string as input, which should be the name of
+  /// the day in string format (e.g., 'Monday', 'Tuesday', etc.). It returns a
+  /// list of integers representing the day of the week according to Dart's
+  /// [DateTime] class. If the provided [weekend] does not match any of the
+  /// recognized day names, the function defaults to returning the integer value
+  /// for Sunday.
+  ///
+  /// The returned list always contains a single integer.
   List<int> convertWeekendStringToDayNumbers(String weekend) {
     switch (weekend) {
       case "Monday":

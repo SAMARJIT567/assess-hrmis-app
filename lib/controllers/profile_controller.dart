@@ -13,6 +13,15 @@ class ProfileController extends ChangeNotifier {
   Employee? get employee => _employee;
   User? get user => _user;
 
+  /// Fetches the user profile data from the API.
+  ///
+  /// This method sets the [ApiCallStatus] to [ApiCallStatus.loading] and sends a GET request
+  /// to the profile API endpoint. If the request is successful and the response contains
+  /// a non-null 'employee' data, it updates the [_employee] and [_user] with the fetched
+  /// data and sets the [ApiCallStatus] to [ApiCallStatus.success]. If the 'employee' data
+  /// is null, it sets the [ApiCallStatus] to [ApiCallStatus.empty]. In case of any errors
+  /// or a non-successful response, the [ApiCallStatus] is set to [ApiCallStatus.error].
+  /// The listeners are notified after the API call's completion.
   Future<void> fetchProfile() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();

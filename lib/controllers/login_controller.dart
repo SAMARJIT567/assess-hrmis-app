@@ -29,6 +29,17 @@ class LoginController extends ChangeNotifier {
     _password = value;
   }
 
+  /// Authenticates the user using the provided email and password.
+  ///
+  /// This function sets the API status to loading, then sends a POST request
+  /// to the login endpoint with the user's credentials. If the login is
+  /// successful, it saves the authentication token and user data, updates
+  /// the API status to success, and returns a [LoginResult] with the user
+  /// information. If the login fails, it sets the API status to error and
+  /// returns a [LoginResult] with an error message.
+  ///
+  /// The function also handles different types of [DioException]s and sets
+  /// the appropriate API status and error message based on the exception type.
   Future<LoginResult> login() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
