@@ -112,7 +112,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
               const SizedBox(height: 8.0),
 
               SizedBox(
-                height: 350,
+                // height: 350,
                 child: TableCalendar(
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
