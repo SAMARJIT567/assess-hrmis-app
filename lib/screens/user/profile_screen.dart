@@ -166,7 +166,7 @@ class _ProfileScreenContent extends StatelessWidget {
                               context: context,
                               title: 'Address',
                               value:
-                                  '${controller.employee?.presentAddress1}, ${controller.employee?.presentCity}',
+                                  '${controller.employee?.presentAddress1 ?? ''}, ${controller.employee?.presentCity ?? ''}',
                               icon: Icons.location_on,
                             ),
                           ],
