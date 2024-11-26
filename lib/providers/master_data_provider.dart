@@ -48,21 +48,21 @@ class GlobalMasterDataProvider extends ChangeNotifier {
   // Existing helper methods from the original implementation
   String getDepartmentNameById(int departmentId) {
     return _masterData?.departments
-            ?.firstWhere((dept) => dept.id == departmentId)
+            .firstWhere((dept) => dept.id == departmentId)
             .name ??
         'N/A';
   }
 
   String getDesignationNameById(int designationId) {
     return _masterData?.designations
-            ?.firstWhere((desig) => desig.id == designationId)
+            .firstWhere((desig) => desig.id == designationId)
             .name ??
         'N/A';
   }
 
   String getDepartmentSectionNameById(int departmentSectionId) {
     return _masterData?.departmentSections
-            ?.firstWhere((section) => section.id == departmentSectionId)
+            .firstWhere((section) => section.id == departmentSectionId)
             .name ??
         'N/A';
   }
