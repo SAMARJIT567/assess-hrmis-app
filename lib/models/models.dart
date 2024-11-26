@@ -6,3 +6,4 @@ export 'roster.dart';
 export 'user/employee.dart';
 export 'user/user.dart';
 export 'zone.dart';
+export 'master_data_model.dart';

@@ -4,6 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:pretty_logger/pretty_logger.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/routes/routes.dart';
+import 'dart:math' as math;
 
 class Helper {
   
@@ -168,5 +169,15 @@ class Helper {
       default:
         return [DateTime.sunday];
     }
+  }
+
+  /// Generates a random default avatar URL using DiceBear API
+  ///
+  /// Takes an optional [name] parameter as base seed.
+  /// Returns a URL string for a random avatar image.
+  static String getDefaultAvatarUrl(String? name) {
+    final random = math.Random();
+    final randomSeed = '${name ?? 'default'}_${random.nextInt(10000)}';
+    return 'https://api.dicebear.com/7.x/avataaars/png?seed=${Uri.encodeComponent(randomSeed)}&backgroundColor=b6e3f4,c0aede,d1d4f9&radius=50';
   }
 }

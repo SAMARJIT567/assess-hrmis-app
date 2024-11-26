@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
-import 'package:gmda_hr/providers/master_data_provider.dart';
+import 'package:gmda_hr/providers/providers.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:gmda_hr/common/helper.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -65,12 +66,18 @@ class _ProfileScreenContent extends StatelessWidget {
                               color: colorScheme.onPrimaryContainer.withOpacity(0.2),
                             ),
                             child: CircleAvatar(
-                              radius: 55,
+                              radius: 50,
                               backgroundColor: colorScheme.primary,
                               child: CircleAvatar(
                                 radius: 50,
                                 backgroundImage: NetworkImage(
-                                    "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"),
+                                  controller.employee?.profilePath != null
+                                      ? "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"
+                                      : Helper.getDefaultAvatarUrl(controller.user?.name),
+                                ),
+                                onBackgroundImageError: (exception, stackTrace) {
+                                  // If profile image fails, it will automatically use the default avatar
+                                },
                               ),
                             ),
                           ),

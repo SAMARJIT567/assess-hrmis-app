@@ -3,7 +3,7 @@ import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:gmda_hr/providers/master_data_provider.dart';
+
 
 class ProfileController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
@@ -50,10 +50,6 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? getDepartmentName(MasterDataProvider masterDataProvider) {
-    if (_employee == null || _employee?.departmentId == null) return null;
-    return masterDataProvider.getDepartmentNameById(_employee!.departmentId!);
-  }
 }
 
 class ProfileResult {
