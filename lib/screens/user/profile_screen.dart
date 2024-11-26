@@ -133,7 +133,7 @@ class _ProfileScreenContent extends StatelessWidget {
                                   ? controller.employee!.dob!.toLocal()
                                       .toString()
                                       .split(' ')[0]
-                                  : 'Not Available',
+                                  : 'N/A',
                               icon: Icons.cake,
                             ),
                             _buildDivider(context),
