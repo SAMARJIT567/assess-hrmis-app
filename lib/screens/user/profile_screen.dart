@@ -14,7 +14,9 @@ class ProfileScreen extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => ProfileController()..fetchProfile()),
-        ChangeNotifierProvider(create: (context) => MasterDataProvider()..fetchMasterData()),
+        ChangeNotifierProvider.value(
+          value: GlobalMasterDataProvider.instance,
+        ),
       ],
       child: const _ProfileScreenContent(),
     );
@@ -27,7 +29,7 @@ class _ProfileScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
-    final masterDataProvider = context.watch<MasterDataProvider>();
+    final masterDataProvider = context.watch<GlobalMasterDataProvider>();
     final colorScheme = Theme.of(context).colorScheme;
 
     return ApiHandleUiWidget(

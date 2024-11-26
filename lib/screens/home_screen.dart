@@ -22,7 +22,9 @@ class HomeScreen extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => HomeController()..setInitialUser(initialUser)),
-        ChangeNotifierProvider(create: (context) => MasterDataProvider()..fetchMasterData()),
+        ChangeNotifierProvider.value(
+          value: GlobalMasterDataProvider.instance,
+        ),
       ],
       child: const _HomeScreenContent(),
     );
@@ -35,9 +37,8 @@ class _HomeScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<HomeController>();
-    final masterDataProvider = context.watch<MasterDataProvider>();
+    final masterDataProvider = context.watch<GlobalMasterDataProvider>();
 
-    // Handle empty state (no session) by navigating to login
     if (controller.apiStatus == ApiCallStatus.empty ||
         controller.apiStatus == ApiCallStatus.error ||
         controller.apiStatus == ApiCallStatus.networkError) {
@@ -48,17 +49,14 @@ class _HomeScreenContent extends StatelessWidget {
       return const LoadingWidget();
     }
 
-    // Show loading widget if user is null but status is not empty
     if (controller.user == null) {
       return const LoadingWidget();
     }
 
-    // Wait for master data to be fetched
     if (masterDataProvider.isLoading) {
       return const LoadingWidget();
     }
 
-    // Handle master data fetch error
     if (masterDataProvider.error != null) {
       return Scaffold(
         body: Center(
@@ -195,13 +193,12 @@ class _HomeScreenContent extends StatelessWidget {
             title: 'Employee Code',
             value: user.empCode,
           ),
-          // const SizedBox(height: 12),
           UserInfoCard(
             icon: Icons.email_outlined,
             title: 'Email',
             value: user.email,
           ),
-          const SizedBox(height: 16), // Add some space before the button
+          const SizedBox(height: 16), 
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
