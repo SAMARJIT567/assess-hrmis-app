@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
 import 'package:gmda_hr/models/models.dart';
+import 'package:gmda_hr/providers/master_data_provider.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:pretty_logger/pretty_logger.dart';
@@ -18,8 +19,11 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => HomeController()..setInitialUser(initialUser),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => HomeController()..setInitialUser(initialUser)),
+        ChangeNotifierProvider(create: (context) => MasterDataProvider()..fetchMasterData()),
+      ],
       child: const _HomeScreenContent(),
     );
   }
@@ -31,6 +35,7 @@ class _HomeScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<HomeController>();
+    final masterDataProvider = context.watch<MasterDataProvider>();
 
     // Handle empty state (no session) by navigating to login
     if (controller.apiStatus == ApiCallStatus.empty ||
@@ -46,6 +51,34 @@ class _HomeScreenContent extends StatelessWidget {
     // Show loading widget if user is null but status is not empty
     if (controller.user == null) {
       return const LoadingWidget();
+    }
+
+    // Wait for master data to be fetched
+    if (masterDataProvider.isLoading) {
+      return const LoadingWidget();
+    }
+
+    // Handle master data fetch error
+    if (masterDataProvider.error != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Failed to load master data', 
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  masterDataProvider.fetchMasterData();
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     return ApiHandleUiWidget(

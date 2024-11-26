@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
+import 'package:gmda_hr/providers/master_data_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -9,8 +10,11 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => ProfileController()..fetchProfile(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => ProfileController()..fetchProfile()),
+        ChangeNotifierProvider(create: (context) => MasterDataProvider()..fetchMasterData()),
+      ],
       child: const _ProfileScreenContent(),
     );
   }
@@ -22,6 +26,7 @@ class _ProfileScreenContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
+    final masterDataProvider = context.watch<MasterDataProvider>();
     final colorScheme = Theme.of(context).colorScheme;
 
     return ApiHandleUiWidget(
@@ -124,10 +129,11 @@ class _ProfileScreenContent extends StatelessWidget {
                             _buildProfileSection(
                               context: context,
                               title: 'Date of Birth',
-                              value: controller.employee?.dob
-                                  .toLocal()
-                                  .toString()
-                                  .split(' ')[0],
+                              value: controller.employee?.dob != null
+                                  ? controller.employee!.dob!.toLocal()
+                                      .toString()
+                                      .split(' ')[0]
+                                  : 'Not Available',
                               icon: Icons.cake,
                             ),
                             _buildDivider(context),
@@ -177,9 +183,20 @@ class _ProfileScreenContent extends StatelessWidget {
                           children: [
                             _buildProfileSection(
                               context: context,
+                              title: 'Department',
+                              value: controller.employee?.departmentId != null
+                                  ? masterDataProvider.getDepartmentNameById(controller.employee!.departmentId!)
+                                  : 'N/A',
+                              icon: Icons.account_tree_outlined,
+                            ),
+                            _buildDivider(context),
+                            _buildProfileSection(
+                              context: context,
                               title: 'Designation',
-                              value: controller.employee?.appointmentType,
-                              icon: Icons.work,
+                              value: controller.employee?.designationId != null
+                                  ? masterDataProvider.getDesignationNameById(controller.employee!.designationId!)
+                                  : 'N/A',
+                              icon: Icons.badge_outlined,
                             ),
                             _buildDivider(context),
                             _buildProfileSection(

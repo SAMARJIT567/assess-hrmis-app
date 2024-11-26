@@ -1,41 +1,41 @@
 class Employee {
-  final int id;
-  final int userId;
-  final String code;
+  final int? id;
+  final int? userId;
+  final String? code;
   final String? title;
-  final String firstName;
+  final String? firstName;
   final String? middleName;
-  final String lastName;
-  final int religionId;
-  final int casteId;
-  final String category;
-  final String nationality;
-  final String motherTongue;
-  final DateTime dob;
+  final String? lastName;
+  final int? religionId;
+  final int? casteId;
+  final String? category;
+  final String? nationality;
+  final String? motherTongue;
+  final DateTime? dob;
   final String? placeOfBirth;
-  final int maritalStatusId;
-  final DateTime marriageDate;
-  final String spouseName;
-  final String bloodGroup;
-  final String identificationMark;
+  final int? maritalStatusId;
+  final DateTime? marriageDate;
+  final String? spouseName;
+  final String? bloodGroup;
+  final String? identificationMark;
   final String? identificationMark1;
   final String? eyesight;
   final double? height;
   final double? weight;
-  final String mobileNumber;
-  final String fathersName;
-  final String mothersName;
-  final String vehicleNo;
-  final String profilePath;
+  final String? mobileNumber;
+  final String? fathersName;
+  final String? mothersName;
+  final String? vehicleNo;
+  final String? profilePath;
   final String? presentAddress1;
   final String? presentAddress2;
   final String? presentAddressLandmark;
   final String? presentPs;
   final String? presentPo;
-  final String presentCity;
-  final String presentDistrict;
-  final String presentState;
-  final String presentPin;
+  final String? presentCity;
+  final String? presentDistrict;
+  final String? presentState;
+  final String? presentPin;
   final String? permanentAddress1;
   final String? permanentAddress2;
   final String? permanentAddress3;
@@ -50,10 +50,10 @@ class Employee {
   final String? permanentAddressLandmark;
   final String? permanentPs;
   final String? permanentPo;
-  final String permanentCity;
-  final String permanentDistrict;
-  final String permanentState;
-  final String permanentPin;
+  final String? permanentCity;
+  final String? permanentDistrict;
+  final String? permanentState;
+  final String? permanentPin;
   final String? homeTownCity;
   final String? homeTownDistrict;
   final String? homeTownState;
@@ -74,49 +74,49 @@ class Employee {
   final DateTime? dateOfRetirement;
   final DateTime? confirmDate;
   final String? incrementMonth;
-  final String gender;
+  final String? gender;
   final DateTime? createdAt;
-  final DateTime updatedAt;
+  final DateTime? updatedAt;
   final DateTime? deletedAt;
 
   Employee({
-    required this.id,
-    required this.userId,
-    required this.code,
+    this.id,
+    this.userId,
+    this.code,
     this.title,
-    required this.firstName,
+    this.firstName,
     this.middleName,
-    required this.lastName,
-    required this.religionId,
-    required this.casteId,
-    required this.category,
-    required this.nationality,
-    required this.motherTongue,
-    required this.dob,
+    this.lastName,
+    this.religionId,
+    this.casteId,
+    this.category,
+    this.nationality,
+    this.motherTongue,
+    this.dob,
     this.placeOfBirth,
-    required this.maritalStatusId,
-    required this.marriageDate,
-    required this.spouseName,
-    required this.bloodGroup,
-    required this.identificationMark,
+    this.maritalStatusId,
+    this.marriageDate,
+    this.spouseName,
+    this.bloodGroup,
+    this.identificationMark,
     this.identificationMark1,
     this.eyesight,
     this.height,
     this.weight,
-    required this.mobileNumber,
-    required this.fathersName,
-    required this.mothersName,
-    required this.vehicleNo,
-    required this.profilePath,
+    this.mobileNumber,
+    this.fathersName,
+    this.mothersName,
+    this.vehicleNo,
+    this.profilePath,
     this.presentAddress1,
     this.presentAddress2,
     this.presentAddressLandmark,
     this.presentPs,
     this.presentPo,
-    required this.presentCity,
-    required this.presentDistrict,
-    required this.presentState,
-    required this.presentPin,
+    this.presentCity,
+    this.presentDistrict,
+    this.presentState,
+    this.presentPin,
     this.permanentAddress1,
     this.permanentAddress2,
     this.permanentAddress3,
@@ -131,10 +131,10 @@ class Employee {
     this.permanentAddressLandmark,
     this.permanentPs,
     this.permanentPo,
-    required this.permanentCity,
-    required this.permanentDistrict,
-    required this.permanentState,
-    required this.permanentPin,
+    this.permanentCity,
+    this.permanentDistrict,
+    this.permanentState,
+    this.permanentPin,
     this.homeTownCity,
     this.homeTownDistrict,
     this.homeTownState,
@@ -155,9 +155,9 @@ class Employee {
     this.dateOfRetirement,
     this.confirmDate,
     this.incrementMonth,
-    required this.gender,
+    this.gender,
     this.createdAt,
-    required this.updatedAt,
+    this.updatedAt,
     this.deletedAt,
   });
 
@@ -175,10 +175,10 @@ class Employee {
       category: json['category'],
       nationality: json['nationality'],
       motherTongue: json['mother_tongue'],
-      dob: DateTime.parse(json['dob']),
+      dob: json['dob'] != null ? DateTime.parse(json['dob']) : null,
       placeOfBirth: json['place_of_birth'],
       maritalStatusId: json['marital_status_id'],
-      marriageDate: DateTime.parse(json['marriage_date']),
+      marriageDate: json['marriage_date'] != null ? DateTime.parse(json['marriage_date']) : null,
       spouseName: json['spouse_name'],
       bloodGroup: json['blood_group'],
       identificationMark: json['identification_mark'],
@@ -248,7 +248,9 @@ class Employee {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : null,
-      updatedAt: DateTime.parse(json['updated_at']),
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'])
+          : null,
       deletedAt: json['deleted_at'] != null
           ? DateTime.parse(json['deleted_at'])
           : null,
