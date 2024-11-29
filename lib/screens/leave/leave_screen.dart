@@ -83,7 +83,7 @@ class _LeaveScreenContent extends StatelessWidget {
                   return Card(
                     margin: const EdgeInsets.only(right: 16),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(
+                      constraints: const BoxConstraints(
                         minWidth: 180,
                         maxWidth: 180,
                         minHeight: 130,
@@ -312,7 +312,7 @@ class _LeaveScreenContent extends StatelessWidget {
                         width: double.infinity,
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             labelText: 'Leave Type',
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding
@@ -327,7 +327,7 @@ class _LeaveScreenContent extends StatelessWidget {
                               child: Text(
                                 type.name,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 14, // Consistent font size
                                 ),
                               ),

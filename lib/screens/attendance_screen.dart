@@ -132,7 +132,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                       color: Colors.grey.shade100,
                     ),
                     // Make week day names more readable
-                    weekdayStyle: TextStyle(
+                    weekdayStyle: const TextStyle(
                       color: Colors.black87,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
