@@ -117,7 +117,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
                   },
-                  headerStyle: HeaderStyle(
+                  headerStyle: const HeaderStyle(
                     formatButtonVisible: false,
                     titleCentered: true,
                     headerPadding: EdgeInsets.symmetric(vertical: 8),
