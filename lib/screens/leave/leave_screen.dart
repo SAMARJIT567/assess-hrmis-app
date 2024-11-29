@@ -69,7 +69,7 @@ class _LeaveScreenContent extends StatelessWidget {
             )
           else
             SizedBox(
-              height: 120,
+              height: 170,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: controller.leaveAvailability.length,
@@ -82,43 +82,57 @@ class _LeaveScreenContent extends StatelessWidget {
 
                   return Card(
                     margin: const EdgeInsets.only(right: 16),
-                    child: Container(
-                      width: 160,
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            leaveType.name,
-                            style: Theme.of(context).textTheme.titleSmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const Spacer(),
-                          Text(
-                            'Available: $availableCount',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minWidth: 180,
+                        maxWidth: 180,
+                        minHeight: 130,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              leaveType.name,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 8),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Available: $availableCount',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        color: Theme.of(context).colorScheme.primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
-                          ),
-                          Text(
-                            'Total: ${availability.availableCount}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          Text(
-                            'Used: ${availability.usedCount}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
+                                Text(
+                                  'Total: ${availability.availableCount}',
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
-                          ),
-                        ],
+                                Text(
+                                  'Used: ${availability.usedCount}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context).colorScheme.error,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -298,16 +312,24 @@ class _LeaveScreenContent extends StatelessWidget {
                         width: double.infinity,
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Leave Type',
                             border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding
                           ),
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontSize: 14, // Slightly smaller font size
+                          ),
+                          dropdownColor: Theme.of(context).colorScheme.surface,
                           items: controller.leaveTypes.map((type) {
                             return DropdownMenuItem(
                               value: type.id.toString(),
                               child: Text(
                                 type.name,
                                 overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14, // Consistent font size
+                                ),
                               ),
                             );
                           }).toList(),

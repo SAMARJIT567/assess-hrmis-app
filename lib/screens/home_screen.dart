@@ -58,26 +58,10 @@ class _HomeScreenContent extends StatelessWidget {
     }
 
     if (masterDataProvider.error != null) {
-      masterDataProvider.fetchMasterData();
-      // return Scaffold(
-      //   body: Center(
-      //     child: Column(
-      //       mainAxisAlignment: MainAxisAlignment.center,
-      //       children: [
-      //         Text('Load master data', 
-      //           style: Theme.of(context).textTheme.titleMedium,
-      //         ),
-      //         const SizedBox(height: 16),
-      //         ElevatedButton(
-      //           onPressed: () {
-      //             masterDataProvider.fetchMasterData();
-      //           },
-      //           child: const Text('Load'),
-      //         ),
-      //       ],
-      //     ),
-      //   ),
-      // );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        masterDataProvider.fetchMasterData();
+      });
+      return const LoadingWidget();
     }
 
     return ApiHandleUiWidget(

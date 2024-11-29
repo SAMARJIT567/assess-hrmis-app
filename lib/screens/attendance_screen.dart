@@ -112,11 +112,39 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
               const SizedBox(height: 8.0),
 
               SizedBox(
-                // height: 350,
+                height: 400,
                 child: TableCalendar(
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
                   },
+                  headerStyle: HeaderStyle(
+                    formatButtonVisible: false,
+                    titleCentered: true,
+                    headerPadding: EdgeInsets.symmetric(vertical: 8),
+                    titleTextStyle: TextStyle(
+                      fontSize: 18, 
+                      fontWeight: FontWeight.bold
+                    ),
+                  ),
+                  daysOfWeekStyle: DaysOfWeekStyle(
+                    // Ensure full width and proper spacing
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade100,
+                    ),
+                    // Make week day names more readable
+                    weekdayStyle: TextStyle(
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                    weekendStyle: TextStyle(
+                      color: Colors.red.shade700,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  daysOfWeekHeight: 40,  // Explicitly set height for days of week row
+                  calendarFormat: CalendarFormat.month,
                   firstDay: DateTime(selectedYear, selectedMonth, 1),
                   lastDay: DateTime(selectedYear, selectedMonth + 1, 0),
                   focusedDay: focusedDay,

@@ -18,6 +18,7 @@ class CameraPreviewScreen extends StatefulWidget {
 class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
   late CameraController _controller;
   late Future<void> _initializeControllerFuture;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -59,33 +60,57 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: 20,
-                  left: 20,
-                  right: 20,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      try {
-                        final image = await _controller.takePicture();
-                        final result = await widget.onImageCaptured(image.path);
-                        Navigator.pop(context, result);
-                      } catch (e) {
-                        debugPrint('Error capturing image: $e');
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.blueAccent,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: const Text(
-                      'Capture Image',
-                      style: TextStyle(fontSize: 18),
+                if (_isLoading)
+                  const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text(
+                          'Processing Image...',
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        ),
+                      ],
                     ),
                   ),
-                ),
+                if (!_isLoading)
+                  Positioned(
+                    bottom: 20,
+                    left: 20,
+                    right: 20,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        try {
+                          setState(() {
+                            _isLoading = true;
+                          });
+                          final image = await _controller.takePicture();
+                          final result = await widget.onImageCaptured(image.path);
+                          setState(() {
+                            _isLoading = false;
+                          });
+                          Navigator.pop(context, result);
+                        } catch (e) {
+                          debugPrint('Error capturing image: $e');
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        foregroundColor: Colors.blueAccent,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: const Text(
+                        'Capture Image',
+                        style: TextStyle(fontSize: 18),
+                      ),
+                    ),
+                  ),
               ],
             );
           } else {
