@@ -1,3 +1,4 @@
+import 'dart:math' show min;
 import 'dart:async';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/material.dart';
@@ -23,11 +24,13 @@ class ZoneController extends ChangeNotifier {
   Position? _currentLocation;
   Zone? _currentZone;
   Timer? _locationTimer;
+  double? _distanceToClosestZone;
 
   ApiCallStatus get apiStatus => _apiStatus;
   List<Zone> get zones => _zones;
   Position? get currentLocation => _currentLocation;
   Zone? get currentZone => _currentZone;
+  double? get distanceToClosestZone => _distanceToClosestZone;
 
   ZoneController(BuildContext context) {
     _startLocationTracking(context);
@@ -143,6 +146,7 @@ class ZoneController extends ChangeNotifier {
       if (position != null) {
         _currentLocation = position;
         _checkZones(context);
+        _updateDistanceToClosestZone();
         notifyListeners();
       }
     } catch (e) {
@@ -453,6 +457,56 @@ class ZoneController extends ChangeNotifier {
     } catch (e) {
       return AttendanceResult.error('Something went wrong!');
     }
+  }
+
+  /// Calculates the distance to the closest zone
+  double? _calculateDistanceToClosestZone() {
+    if (_currentLocation == null || _zones.isEmpty) return null;
+
+    double minDistance = double.infinity;
+    for (var zone in _zones) {
+      // Calculate distance to the polygon's boundary
+      double distance = _calculateDistanceToPolygon(
+        LatLng(lat: _currentLocation!.latitude, lng: _currentLocation!.longitude), 
+        zone.coordinates
+      );
+      
+      minDistance = min(minDistance, distance);
+    }
+
+    return minDistance == double.infinity ? null : minDistance / 1000; // Convert to kilometers
+  }
+
+  /// Calculates the distance from a point to the nearest point on a polygon
+  double _calculateDistanceToPolygon(LatLng point, List<LatLng> polygon) {
+    double minDistance = double.infinity;
+
+    // Check distance to each edge of the polygon
+    for (int i = 0; i < polygon.length; i++) {
+      LatLng start = polygon[i];
+      LatLng end = polygon[(i + 1) % polygon.length];
+      
+      double distance = _distanceToLineSegment(point, start, end);
+      minDistance = min(minDistance, distance);
+    }
+
+    return minDistance;
+  }
+
+  /// Calculates the shortest distance from a point to a line segment
+  double _distanceToLineSegment(LatLng point, LatLng start, LatLng end) {
+    // Haversine distance calculation
+    final distance = Geolocator.distanceBetween(
+      point.lat, point.lng, 
+      start.lat, start.lng
+    );
+
+    return distance;
+  }
+
+  /// Updates the distance to the closest zone
+  void _updateDistanceToClosestZone() {
+    _distanceToClosestZone = _calculateDistanceToClosestZone();
   }
 }
 

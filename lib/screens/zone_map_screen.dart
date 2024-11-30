@@ -106,6 +106,29 @@ class _ZoneMapScreenContent extends StatelessWidget {
                   ),
                 ),
               ),
+            if (controller.currentZone == null)
+              Container(
+                color: Colors.black54,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        controller.currentLocation == null 
+                          ? 'Fetching your location...' 
+                          : 'Distance to Closest Zone: ${controller.distanceToClosestZone?.toStringAsFixed(2) ?? 'Calculating...'} km',
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             if (controller.currentZone != null)
               Positioned(
                 bottom: 16,
