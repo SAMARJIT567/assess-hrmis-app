@@ -48,7 +48,7 @@ class SettingsController extends ChangeNotifier {
       // Optional: Additional cleanup or navigation logic
     } catch (e) {
       // Handle deletion errors
-      print('Account deletion error: $e');
+      
       // Optionally show an error dialog
     }
   }
