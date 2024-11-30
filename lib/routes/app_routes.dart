@@ -8,6 +8,7 @@ class AppRoutes {
   static const String zoneMap = "/zone-map";
   static const String attendance = "/attendance";
   static const String profile = "/profile";
+  static const String settings = "/settings";
 
   static final Map<String, WidgetBuilder> routes = {
     login: (context) => const LoginScreen(),
@@ -16,5 +17,6 @@ class AppRoutes {
     zoneMap: (context) => const ZoneMapScreen(),
     attendance: (context) => const AttendanceScreen(),
     profile: (context) => const ProfileScreen(),
+    settings: (context) => const SettingsScreen(),
   };
 }

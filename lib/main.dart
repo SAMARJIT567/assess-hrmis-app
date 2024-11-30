@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 import 'services/services.dart';
 import 'routes/routes.dart';
+import 'controllers/controllers.dart';
 import 'ui/ui.dart';
 
 Future<void> main() async {
@@ -38,21 +40,33 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness =
-        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => SettingsController()),
+      ],
+      child: Consumer<SettingsController>(
+        builder: (context, settingsController, child) {
+          TextTheme textTheme = createTextTheme(context, "Poppins", "Poppins");
+          MaterialTheme materialTheme = MaterialTheme(textTheme);
 
-    TextTheme textTheme = createTextTheme(context, "Poppins", "Poppins");
-    MaterialTheme theme = MaterialTheme(textTheme);
-
-    return MaterialApp(
-      title: 'GMDA HR',
-      debugShowCheckedModeBanner: false,
-      theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      initialRoute: AppRoutes.home,
-      routes: AppRoutes.routes,
-      onGenerateRoute: (settings) {
-        return FadePageRoute(page: AppRoutes.routes[settings.name]!(context));
-      },
+          return MaterialApp(
+            title: 'GMDA HR',
+            debugShowCheckedModeBanner: false,
+            theme: materialTheme.light().copyWith(
+              brightness: Brightness.light,
+            ),
+            darkTheme: materialTheme.dark().copyWith(
+              brightness: Brightness.dark,
+            ),
+            themeMode: settingsController.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+            initialRoute: AppRoutes.home,
+            routes: AppRoutes.routes,
+            onGenerateRoute: (settings) {
+              return FadePageRoute(page: AppRoutes.routes[settings.name]!(context));
+            },
+          );
+        },
+      ),
     );
   }
 }

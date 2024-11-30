@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
 import 'package:gmda_hr/models/models.dart';
-import 'package:gmda_hr/providers/master_data_provider.dart';
+import 'package:gmda_hr/providers/providers.dart';
 import 'package:gmda_hr/screens/screens.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:pretty_logger/pretty_logger.dart';
@@ -101,6 +101,15 @@ class _HomeScreenContent extends StatelessWidget {
             }
           },
         ),
+        IconButton(
+          icon: const Icon(Icons.settings),
+          tooltip: 'Settings',
+          onPressed: () => Helper.navigateWithFadeTransition(
+            context,
+            AppRoutes.settings,
+            null,
+          ),
+        ),
       ],
     );
   }
@@ -113,6 +122,7 @@ class _HomeScreenContent extends StatelessWidget {
       ),
     );
   }
+
 
   Widget _buildHeader(BuildContext context, User user) {
     final colorScheme = Theme.of(context).colorScheme;
