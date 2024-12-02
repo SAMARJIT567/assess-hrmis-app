@@ -74,7 +74,7 @@ class LoginController extends ChangeNotifier {
       switch (error.type) {
         case DioExceptionType.connectionError:
           _apiStatus = ApiCallStatus.error;
-          errorMessage = "No Internet connection.";
+          errorMessage = "No Internet connection or server is not reachable.";
           break;
         case DioExceptionType.badResponse:
           _apiStatus = ApiCallStatus.empty;
