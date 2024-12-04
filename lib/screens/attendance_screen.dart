@@ -117,28 +117,40 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
                   },
-                  headerStyle: const HeaderStyle(
+                  headerStyle: HeaderStyle(
                     formatButtonVisible: false,
                     titleCentered: true,
                     headerPadding: EdgeInsets.symmetric(vertical: 8),
                     titleTextStyle: TextStyle(
                       fontSize: 18, 
-                      fontWeight: FontWeight.bold
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).textTheme.titleLarge?.color,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                    ),
+                    leftChevronIcon: Icon(
+                      Icons.chevron_left, 
+                      color: Theme.of(context).iconTheme.color,
+                    ),
+                    rightChevronIcon: Icon(
+                      Icons.chevron_right, 
+                      color: Theme.of(context).iconTheme.color,
                     ),
                   ),
                   daysOfWeekStyle: DaysOfWeekStyle(
                     // Ensure full width and proper spacing
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                      color: Theme.of(context).colorScheme.surface,
                     ),
                     // Make week day names more readable
-                    weekdayStyle: const TextStyle(
-                      color: Colors.black87,
+                    weekdayStyle: TextStyle(
+                      color: Theme.of(context).textTheme.bodyMedium?.color,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                     weekendStyle: TextStyle(
-                      color: Colors.red.shade700,
+                      color: Theme.of(context).colorScheme.error,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
