@@ -120,7 +120,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                   headerStyle: HeaderStyle(
                     formatButtonVisible: false,
                     titleCentered: true,
-                    headerPadding: EdgeInsets.symmetric(vertical: 8),
+                    headerPadding: const EdgeInsets.symmetric(vertical: 8),
                     titleTextStyle: TextStyle(
                       fontSize: 18, 
                       fontWeight: FontWeight.bold,
