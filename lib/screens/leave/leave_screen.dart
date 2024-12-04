@@ -3,6 +3,7 @@ import 'package:gmda_hr/controllers/leave_controller.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:gmda_hr/models/models.dart';
 
 class LeaveScreen extends StatelessWidget {
   const LeaveScreen({super.key});
@@ -184,64 +185,67 @@ class _LeaveScreenContent extends StatelessWidget {
               .surfaceContainerHighest
               .withOpacity(0.3),
           margin: const EdgeInsets.only(bottom: 16.0),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        controller.leaveTypes
-                            .firstWhere((type) => type.id == leave.leaveTypeId)
-                            .name,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: _getStatusColor(context, leave.status)
-                            .withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: _getStatusColor(context, leave.status),
-                          width: 1,
+          child: InkWell(
+            onTap: () => _showLeaveDetailsDialog(context, leave, controller),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          controller.leaveTypes
+                              .firstWhere((type) => type.id == leave.leaveTypeId)
+                              .name,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                       ),
-                      child: Text(
-                        leave.status,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: _getStatusColor(context, leave.status),
-                              fontWeight: FontWeight.bold,
-                            ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _getStatusColor(context, leave.status)
+                              .withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: _getStatusColor(context, leave.status),
+                            width: 1,
+                          ),
+                        ),
+                        child: Text(
+                          leave.status,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: _getStatusColor(context, leave.status),
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'From: ${leave.fromDate.toString().split(' ')[0]} To: ${leave.toDate.toString().split(' ')[0]}',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  if (leave.reason.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Reason: ${leave.reason}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'From: ${leave.fromDate.toString().split(' ')[0]} To: ${leave.toDate.toString().split(' ')[0]}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                if (leave.reason.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'Reason: ${leave.reason}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
         );
@@ -529,6 +533,71 @@ class _LeaveScreenContent extends StatelessWidget {
                         ),
                         child: const Text('Submit'),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showLeaveDetailsDialog(
+      BuildContext context, Leave leave, LeaveController controller) async {
+    await showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.9,
+          constraints: BoxConstraints(
+            maxWidth: 600,
+            maxHeight: MediaQuery.of(context).size.height * 0.8,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                title: const Text('Leave Details'),
+                centerTitle: true,
+                automaticallyImplyLeading: false,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Leave Type: ${controller.leaveTypes.firstWhere((type) => type.id == leave.leaveTypeId).name}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'From: ${leave.fromDate.toString().split(' ')[0]} To: ${leave.toDate.toString().split(' ')[0]}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Status: ${leave.status}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      if (leave.reason.isNotEmpty) ...[
+                        Text(
+                          'Reason: ${leave.reason}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                     ],
                   ),
                 ),
