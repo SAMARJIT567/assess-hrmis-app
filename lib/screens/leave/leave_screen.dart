@@ -598,6 +598,323 @@ class _LeaveScreenContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                       ],
+                      if (leave.status.toLowerCase() == 'approved') ...[
+                        FilledButton(
+                          onPressed: () => _showWithdrawLeaveDialog(context, leave, controller),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 50),
+                          ),
+                          child: const Text('Withdraw Leave'),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: () => _showExtendLeaveDialog(context, leave, controller),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 50),
+                          ),
+                          child: const Text('Extend Leave'),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showWithdrawLeaveDialog(
+    BuildContext context,
+    Leave leave,
+    LeaveController controller,
+  ) async {
+    final ValueNotifier<DateTime?> fromDateNotifier = ValueNotifier<DateTime?>(null);
+    final ValueNotifier<DateTime?> toDateNotifier = ValueNotifier<DateTime?>(null);
+    String description = '';
+    String? attachmentPath;
+
+    await showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.9,
+          constraints: BoxConstraints(
+            maxWidth: 600,
+            maxHeight: MediaQuery.of(context).size.height * 0.8,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                title: const Text('Withdraw Leave'),
+                centerTitle: true,
+                automaticallyImplyLeading: false,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ValueListenableBuilder<DateTime?>(
+                        valueListenable: fromDateNotifier,
+                        builder: (context, fromDate, _) => TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'From Date',
+                            border: OutlineInputBorder(),
+                          ),
+                          readOnly: true,
+                          enabled: false,
+                          controller: TextEditingController(
+                            text: leave.fromDate.toString().split(' ')[0],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ValueListenableBuilder<DateTime?>(
+                        valueListenable: toDateNotifier,
+                        builder: (context, toDate, _) => TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'To Date',
+                            border: OutlineInputBorder(),
+                          ),
+                          readOnly: true,
+                          enabled: false,
+                          controller: TextEditingController(
+                            text: leave.toDate.toString().split(' ')[0],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                          border: OutlineInputBorder(),
+                        ),
+                        maxLines: 3,
+                        onChanged: (value) => description = value,
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          final result = await FilePicker.platform.pickFiles();
+                          if (result != null) {
+                            attachmentPath = result.files.single.path;
+                            showCustomSnackBar(
+                              context,
+                              'File selected: ${result.files.single.name}',
+                              true,
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.attach_file),
+                        label: const Text('Add Document'),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: () async {
+                          if (description.isNotEmpty) {
+                            final result = await controller.withdrawLeave(
+                              appId: leave.id.toString(),
+                              fromDate: leave.fromDate,
+                              toDate: leave.toDate,
+                              description: description,
+                              attachmentPath: attachmentPath,
+                            );
+
+                            if (result.success) {
+                              Navigator.pop(context); // Close withdraw dialog
+                              Navigator.pop(context); // Close details dialog
+                              showCustomSnackBar(context, result.message, true);
+                            } else {
+                              showCustomSnackBar(context, result.message, false);
+                            }
+                          } else {
+                            showCustomSnackBar(
+                              context,
+                              'Please fill all required fields',
+                              false,
+                            );
+                          }
+                        },
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 50),
+                        ),
+                        child: const Text('Submit'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showExtendLeaveDialog(
+    BuildContext context,
+    Leave leave,
+    LeaveController controller,
+  ) async {
+    final ValueNotifier<DateTime?> fromDateNotifier = ValueNotifier<DateTime?>(null);
+    final ValueNotifier<DateTime?> toDateNotifier = ValueNotifier<DateTime?>(null);
+    String description = '';
+    String? attachmentPath;
+
+    await showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.9,
+          constraints: BoxConstraints(
+            maxWidth: 600,
+            maxHeight: MediaQuery.of(context).size.height * 0.8,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                title: const Text('Extend Leave'),
+                centerTitle: true,
+                automaticallyImplyLeading: false,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ValueListenableBuilder<DateTime?>(
+                        valueListenable: fromDateNotifier,
+                        builder: (context, fromDate, _) => TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'From Date',
+                            border: OutlineInputBorder(),
+                          ),
+                          readOnly: true,
+                          controller: TextEditingController(
+                            text: fromDate?.toString().split(' ')[0] ?? '',
+                          ),
+                          onTap: () async {
+                            final date = await showDatePicker(
+                              context: context,
+                              initialDate: leave.toDate.add(const Duration(days: 1)),
+                              firstDate: leave.toDate.add(const Duration(days: 1)),
+                              lastDate: leave.toDate.add(const Duration(days: 365)),
+                            );
+                            if (date != null) {
+                              fromDateNotifier.value = date;
+                              if (toDateNotifier.value != null &&
+                                  toDateNotifier.value!.isBefore(date)) {
+                                toDateNotifier.value = date;
+                              }
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ValueListenableBuilder<DateTime?>(
+                        valueListenable: toDateNotifier,
+                        builder: (context, toDate, _) => TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'To Date',
+                            border: OutlineInputBorder(),
+                          ),
+                          readOnly: true,
+                          controller: TextEditingController(
+                            text: toDate?.toString().split(' ')[0] ?? '',
+                          ),
+                          onTap: () async {
+                            final date = await showDatePicker(
+                              context: context,
+                              initialDate:
+                                  fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
+                              firstDate:
+                                  fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
+                              lastDate: leave.toDate.add(const Duration(days: 365)),
+                            );
+                            if (date != null) {
+                              toDateNotifier.value = date;
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                          border: OutlineInputBorder(),
+                        ),
+                        maxLines: 3,
+                        onChanged: (value) => description = value,
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          final result = await FilePicker.platform.pickFiles();
+                          if (result != null) {
+                            attachmentPath = result.files.single.path;
+                            showCustomSnackBar(
+                              context,
+                              'File selected: ${result.files.single.name}',
+                              true,
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.attach_file),
+                        label: const Text('Add Document'),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: () async {
+                          if (fromDateNotifier.value != null &&
+                              toDateNotifier.value != null &&
+                              description.isNotEmpty) {
+                            final result = await controller.extendLeave(
+                              appId: leave.id.toString(),
+                              fromDate: fromDateNotifier.value!,
+                              toDate: toDateNotifier.value!,
+                              description: description,
+                              attachmentPath: attachmentPath,
+                            );
+
+                            if (result.success) {
+                              Navigator.pop(context); // Close extend dialog
+                              Navigator.pop(context); // Close details dialog
+                              showCustomSnackBar(context, result.message, true);
+                            } else {
+                              showCustomSnackBar(context, result.message, false);
+                            }
+                          } else {
+                            showCustomSnackBar(
+                              context,
+                              'Please fill all required fields',
+                              false,
+                            );
+                          }
+                        },
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 50),
+                        ),
+                        child: const Text('Submit'),
+                      ),
                     ],
                   ),
                 ),
