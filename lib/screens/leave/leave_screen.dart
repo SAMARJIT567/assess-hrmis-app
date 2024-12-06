@@ -277,6 +277,7 @@ class _LeaveScreenContent extends StatelessWidget {
     final ValueNotifier<DateTime?> halfDayDateNotifier =
         ValueNotifier<DateTime?>(null);
     final ValueNotifier<bool> isHalfDayNotifier = ValueNotifier<bool>(false);
+    final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
     String? selectedLeaveType;
     String reason = '';
     String? attachmentPath;
@@ -284,263 +285,285 @@ class _LeaveScreenContent extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (context) => Dialog(
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          constraints: BoxConstraints(
-            maxWidth: 600,
-            maxHeight: MediaQuery.of(context).size.height * 0.8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppBar(
-                title: const Text('Request Leave'),
-                centerTitle: true,
-                automaticallyImplyLeading: false,
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Leave Type Dropdown
-                      SizedBox(
-                        width: double.infinity,
-                        child: DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Leave Type',
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding
-                          ),
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontSize: 14, // Slightly smaller font size
-                          ),
-                          dropdownColor: Theme.of(context).colorScheme.surface,
-                          items: controller.leaveTypes.map((type) {
-                            return DropdownMenuItem(
-                              value: type.id.toString(),
-                              child: Text(
-                                type.name,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14, // Consistent font size
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBar(
+                  title: const Text('Request Leave'),
+                  centerTitle: true,
+                  automaticallyImplyLeading: false,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Leave Type Dropdown
+                        SizedBox(
+                          width: double.infinity,
+                          child: DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Leave Type',
+                              border: OutlineInputBorder(),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding
+                            ),
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontSize: 14, // Slightly smaller font size
+                            ),
+                            dropdownColor: Theme.of(context).colorScheme.surface,
+                            items: controller.leaveTypes.map((type) {
+                              return DropdownMenuItem(
+                                value: type.id.toString(),
+                                child: Text(
+                                  type.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14, // Consistent font size
+                                  ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
-                          onChanged: (value) => selectedLeaveType = value,
+                              );
+                            }).toList(),
+                            onChanged: (value) => selectedLeaveType = value,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // Date Range Selection
-                      ValueListenableBuilder<DateTime?>(
-                        valueListenable: startDateNotifier,
-                        builder: (context, startDate, _) => TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'From Date',
-                            border: OutlineInputBorder(),
+                        // Date Range Selection
+                        ValueListenableBuilder<DateTime?>(
+                          valueListenable: startDateNotifier,
+                          builder: (context, startDate, _) => TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'From Date',
+                              border: OutlineInputBorder(),
+                            ),
+                            readOnly: true,
+                            controller: TextEditingController(
+                              text: startDate?.toString().split(' ')[0] ?? '',
+                            ),
+                            onTap: () async {
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate: DateTime.now(),
+                                firstDate: DateTime.now(),
+                                lastDate:
+                                    DateTime.now().add(const Duration(days: 365)),
+                              );
+                              if (date != null) {
+                                startDateNotifier.value = date;
+                                if (endDateNotifier.value != null &&
+                                    endDateNotifier.value!.isBefore(date)) {
+                                  endDateNotifier.value = date;
+                                }
+                              }
+                            },
                           ),
-                          readOnly: true,
-                          controller: TextEditingController(
-                            text: startDate?.toString().split(' ')[0] ?? '',
-                          ),
-                          onTap: () async {
-                            final date = await showDatePicker(
-                              context: context,
-                              initialDate: DateTime.now(),
-                              firstDate: DateTime.now(),
-                              lastDate:
-                                  DateTime.now().add(const Duration(days: 365)),
-                            );
-                            if (date != null) {
-                              startDateNotifier.value = date;
-                              if (endDateNotifier.value != null &&
-                                  endDateNotifier.value!.isBefore(date)) {
+                        ),
+                        const SizedBox(height: 16),
+
+                        ValueListenableBuilder<DateTime?>(
+                          valueListenable: endDateNotifier,
+                          builder: (context, endDate, _) => TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'To Date',
+                              border: OutlineInputBorder(),
+                            ),
+                            readOnly: true,
+                            controller: TextEditingController(
+                              text: endDate?.toString().split(' ')[0] ?? '',
+                            ),
+                            onTap: () async {
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate:
+                                    startDateNotifier.value ?? DateTime.now(),
+                                firstDate:
+                                    startDateNotifier.value ?? DateTime.now(),
+                                lastDate:
+                                    DateTime.now().add(const Duration(days: 365)),
+                              );
+                              if (date != null) {
                                 endDateNotifier.value = date;
                               }
-                            }
-                          },
+                            },
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      ValueListenableBuilder<DateTime?>(
-                        valueListenable: endDateNotifier,
-                        builder: (context, endDate, _) => TextFormField(
+                        // Half Day Option
+                        ValueListenableBuilder<bool>(
+                          valueListenable: isHalfDayNotifier,
+                          builder: (context, isHalfDay, _) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    value: isHalfDay,
+                                    onChanged: (value) {
+                                      isHalfDayNotifier.value = value ?? false;
+                                      if (!value!) {
+                                        halfDayDateNotifier.value = null;
+                                      }
+                                    },
+                                  ),
+                                  const Text('Half Day'),
+                                ],
+                              ),
+                              if (isHalfDay) ...[
+                                const SizedBox(height: 8),
+                                ValueListenableBuilder<DateTime?>(
+                                  valueListenable: halfDayDateNotifier,
+                                  builder: (context, halfDayDate, _) =>
+                                      TextFormField(
+                                    decoration: const InputDecoration(
+                                      labelText: 'Half Day Date',
+                                      border: OutlineInputBorder(),
+                                    ),
+                                    readOnly: true,
+                                    controller: TextEditingController(
+                                      text:
+                                          halfDayDate?.toString().split(' ')[0] ??
+                                              '',
+                                    ),
+                                    onTap: () async {
+                                      if (startDateNotifier.value != null &&
+                                          endDateNotifier.value != null) {
+                                        final date = await showDatePicker(
+                                          context: context,
+                                          initialDate: startDateNotifier.value!,
+                                          firstDate: startDateNotifier.value!,
+                                          lastDate: endDateNotifier.value!,
+                                        );
+                                        if (date != null) {
+                                          halfDayDateNotifier.value = date;
+                                        }
+                                      } else {
+                                        showCustomSnackBar(
+                                          context,
+                                          'Please select From Date and To Date first',
+                                          false,
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Reason
+                        TextFormField(
                           decoration: const InputDecoration(
-                            labelText: 'To Date',
+                            labelText: 'Reason',
                             border: OutlineInputBorder(),
                           ),
-                          readOnly: true,
-                          controller: TextEditingController(
-                            text: endDate?.toString().split(' ')[0] ?? '',
-                          ),
-                          onTap: () async {
-                            final date = await showDatePicker(
-                              context: context,
-                              initialDate:
-                                  startDateNotifier.value ?? DateTime.now(),
-                              firstDate:
-                                  startDateNotifier.value ?? DateTime.now(),
-                              lastDate:
-                                  DateTime.now().add(const Duration(days: 365)),
-                            );
-                            if (date != null) {
-                              endDateNotifier.value = date;
+                          maxLines: 3,
+                          onChanged: (value) => reason = value,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Attachment
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            final result = await FilePicker.platform.pickFiles();
+                            if (result != null) {
+                              attachmentPath = result.files.single.path;
+                              showCustomSnackBar(
+                                context,
+                                'File selected: ${result.files.single.name}',
+                                true,
+                              );
                             }
                           },
+                          icon: const Icon(Icons.attach_file),
+                          label: const Text('Add Attachment'),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 24),
 
-                      // Half Day Option
-                      ValueListenableBuilder<bool>(
-                        valueListenable: isHalfDayNotifier,
-                        builder: (context, isHalfDay, _) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Checkbox(
-                                  value: isHalfDay,
-                                  onChanged: (value) {
-                                    isHalfDayNotifier.value = value ?? false;
-                                    if (!value!) {
-                                      halfDayDateNotifier.value = null;
-                                    }
-                                  },
-                                ),
-                                const Text('Half Day'),
-                              ],
-                            ),
-                            if (isHalfDay) ...[
-                              const SizedBox(height: 8),
-                              ValueListenableBuilder<DateTime?>(
-                                valueListenable: halfDayDateNotifier,
-                                builder: (context, halfDayDate, _) =>
-                                    TextFormField(
-                                  decoration: const InputDecoration(
-                                    labelText: 'Half Day Date',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  readOnly: true,
-                                  controller: TextEditingController(
-                                    text:
-                                        halfDayDate?.toString().split(' ')[0] ??
-                                            '',
-                                  ),
-                                  onTap: () async {
-                                    if (startDateNotifier.value != null &&
-                                        endDateNotifier.value != null) {
-                                      final date = await showDatePicker(
-                                        context: context,
-                                        initialDate: startDateNotifier.value!,
-                                        firstDate: startDateNotifier.value!,
-                                        lastDate: endDateNotifier.value!,
-                                      );
-                                      if (date != null) {
-                                        halfDayDateNotifier.value = date;
+                        // Submit Button
+                        ValueListenableBuilder<bool>(
+                          valueListenable: isLoadingNotifier,
+                          builder: (context, isLoading, _) => FilledButton(
+                            onPressed: isLoading
+                                ? null
+                                : () async {
+                                    if (selectedLeaveType != null &&
+                                        startDateNotifier.value != null &&
+                                        endDateNotifier.value != null &&
+                                        reason.isNotEmpty) {
+                                      isLoadingNotifier.value = true;
+                                      try {
+                                        final result = await controller.requestLeave(
+                                          leaveTypeId: selectedLeaveType!,
+                                          startDate: startDateNotifier.value!,
+                                          endDate: endDateNotifier.value!,
+                                          isHalfDay: isHalfDayNotifier.value ? 'yes' : 'no',
+                                          halfDayDate: halfDayDateNotifier.value,
+                                          reason: reason,
+                                          attachmentPath: attachmentPath,
+                                        );
+
+                                        if (result.success) {
+                                          Navigator.pop(context);
+                                          showCustomSnackBar(context, result.message, true);
+                                        } else {
+                                          showCustomSnackBar(context, result.message, false);
+                                        }
+                                      } finally {
+                                        isLoadingNotifier.value = false;
                                       }
                                     } else {
                                       showCustomSnackBar(
                                         context,
-                                        'Please select From Date and To Date first',
+                                        'Please fill all required fields',
                                         false,
                                       );
                                     }
                                   },
-                                ),
-                              ),
-                            ],
-                          ],
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 50),
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : const Text('Submit'),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Reason
-                      TextFormField(
-                        decoration: const InputDecoration(
-                          labelText: 'Reason',
-                          border: OutlineInputBorder(),
-                        ),
-                        maxLines: 3,
-                        onChanged: (value) => reason = value,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Attachment
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          final result = await FilePicker.platform.pickFiles();
-                          if (result != null) {
-                            attachmentPath = result.files.single.path;
-                            showCustomSnackBar(
-                              context,
-                              'File selected: ${result.files.single.name}',
-                              true,
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.attach_file),
-                        label: const Text('Add Attachment'),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Submit Button
-                      FilledButton(
-                        onPressed: () async {
-                          if (selectedLeaveType != null &&
-                              startDateNotifier.value != null &&
-                              endDateNotifier.value != null &&
-                              reason.isNotEmpty) {
-                            final result = await controller.requestLeave(
-                              leaveTypeId: selectedLeaveType!,
-                              startDate: startDateNotifier.value!,
-                              endDate: endDateNotifier.value!,
-                              isHalfDay: isHalfDayNotifier.value ? 'yes' : 'no',
-                              halfDayDate: halfDayDateNotifier.value,
-                              reason: reason,
-                              attachmentPath: attachmentPath,
-                            );
-
-                            if (result.success) {
-                              Navigator.pop(context);
-                              showCustomSnackBar(context, result.message, true);
-                            } else {
-                              showCustomSnackBar(
-                                  context, result.message, false);
-                            }
-                          } else {
-                            showCustomSnackBar(
-                              context,
-                              'Please fill all required fields',
-                              false,
-                            );
-                          }
-                        },
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 50),
-                        ),
-                        child: const Text('Submit'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+              ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+      
     );
   }
 
@@ -598,7 +621,7 @@ class _LeaveScreenContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      if (leave.status.toLowerCase() == 'approved') ...[
+                      if (leave.status.toLowerCase() == 'approved' || leave.status.toLowerCase() == 'extension approved') ...[
                         FilledButton(
                           onPressed: () => _showWithdrawLeaveDialog(context, leave, controller),
                           style: FilledButton.styleFrom(
@@ -607,6 +630,11 @@ class _LeaveScreenContent extends StatelessWidget {
                           child: const Text('Withdraw Leave'),
                         ),
                         const SizedBox(height: 16),
+                        
+                      ],
+                      if (leave.status.toLowerCase() == 'approved' ) ...[
+                        
+                        
                         FilledButton(
                           onPressed: () => _showExtendLeaveDialog(context, leave, controller),
                           style: FilledButton.styleFrom(
@@ -631,6 +659,7 @@ class _LeaveScreenContent extends StatelessWidget {
     Leave leave,
     LeaveController controller,
   ) async {
+    final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
     final ValueNotifier<DateTime?> fromDateNotifier = ValueNotifier<DateTime?>(null);
     final ValueNotifier<DateTime?> toDateNotifier = ValueNotifier<DateTime?>(null);
     String description = '';
@@ -639,123 +668,145 @@ class _LeaveScreenContent extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (context) => Dialog(
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          constraints: BoxConstraints(
-            maxWidth: 600,
-            maxHeight: MediaQuery.of(context).size.height * 0.8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppBar(
-                title: const Text('Withdraw Leave'),
-                centerTitle: true,
-                automaticallyImplyLeading: false,
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ValueListenableBuilder<DateTime?>(
-                        valueListenable: fromDateNotifier,
-                        builder: (context, fromDate, _) => TextFormField(
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBar(
+                  title: const Text('Withdraw Leave'),
+                  centerTitle: true,
+                  automaticallyImplyLeading: false,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ValueListenableBuilder<DateTime?>(
+                          valueListenable: fromDateNotifier,
+                          builder: (context, fromDate, _) => TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'From Date',
+                              border: OutlineInputBorder(),
+                            ),
+                            readOnly: true,
+                            enabled: false,
+                            controller: TextEditingController(
+                              text: leave.fromDate.toString().split(' ')[0],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ValueListenableBuilder<DateTime?>(
+                          valueListenable: toDateNotifier,
+                          builder: (context, toDate, _) => TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'To Date',
+                              border: OutlineInputBorder(),
+                            ),
+                            readOnly: true,
+                            enabled: false,
+                            controller: TextEditingController(
+                              text: leave.toDate.toString().split(' ')[0],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
                           decoration: const InputDecoration(
-                            labelText: 'From Date',
+                            labelText: 'Description',
                             border: OutlineInputBorder(),
                           ),
-                          readOnly: true,
-                          enabled: false,
-                          controller: TextEditingController(
-                            text: leave.fromDate.toString().split(' ')[0],
-                          ),
+                          maxLines: 3,
+                          onChanged: (value) => description = value,
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      ValueListenableBuilder<DateTime?>(
-                        valueListenable: toDateNotifier,
-                        builder: (context, toDate, _) => TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'To Date',
-                            border: OutlineInputBorder(),
-                          ),
-                          readOnly: true,
-                          enabled: false,
-                          controller: TextEditingController(
-                            text: leave.toDate.toString().split(' ')[0],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
-                          border: OutlineInputBorder(),
-                        ),
-                        maxLines: 3,
-                        onChanged: (value) => description = value,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          final result = await FilePicker.platform.pickFiles();
-                          if (result != null) {
-                            attachmentPath = result.files.single.path;
-                            showCustomSnackBar(
-                              context,
-                              'File selected: ${result.files.single.name}',
-                              true,
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.attach_file),
-                        label: const Text('Add Document'),
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: () async {
-                          if (description.isNotEmpty) {
-                            final result = await controller.withdrawLeave(
-                              appId: leave.id.toString(),
-                              fromDate: leave.fromDate,
-                              toDate: leave.toDate,
-                              description: description,
-                              attachmentPath: attachmentPath,
-                            );
-
-                            if (result.success) {
-                              Navigator.pop(context); // Close withdraw dialog
-                              Navigator.pop(context); // Close details dialog
-                              showCustomSnackBar(context, result.message, true);
-                            } else {
-                              showCustomSnackBar(context, result.message, false);
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            final result = await FilePicker.platform.pickFiles();
+                            if (result != null) {
+                              attachmentPath = result.files.single.path;
+                              showCustomSnackBar(
+                                context,
+                                'File selected: ${result.files.single.name}',
+                                true,
+                              );
                             }
-                          } else {
-                            showCustomSnackBar(
-                              context,
-                              'Please fill all required fields',
-                              false,
-                            );
-                          }
-                        },
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 50),
+                          },
+                          icon: const Icon(Icons.attach_file),
+                          label: const Text('Add Document'),
                         ),
-                        child: const Text('Submit'),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: isLoadingNotifier,
+                          builder: (context, isLoading, _) => FilledButton(
+                            onPressed: isLoading
+                                ? null
+                                : () async {
+                                    if (description.isNotEmpty) {
+                                      isLoadingNotifier.value = true;
+                                      try {
+                                        final result = await controller.withdrawLeave(
+                                          appId: leave.id.toString(),
+                                          fromDate: leave.fromDate,
+                                          toDate: leave.toDate,
+                                          description: description,
+                                          attachmentPath: attachmentPath,
+                                        );
+
+                                        if (result.success) {
+                                          Navigator.pop(context); // Close withdraw dialog
+                                          Navigator.pop(context); // Close details dialog
+                                          showCustomSnackBar(context, result.message, true);
+                                        } else {
+                                          showCustomSnackBar(context, result.message, false);
+                                        }
+                                      } finally {
+                                        isLoadingNotifier.value = false;
+                                      }
+                                    } else {
+                                      showCustomSnackBar(
+                                        context,
+                                        'Please fill all required fields',
+                                        false,
+                                      );
+                                    }
+                                  },
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 50),
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : const Text('Submit'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -767,6 +818,7 @@ class _LeaveScreenContent extends StatelessWidget {
     Leave leave,
     LeaveController controller,
   ) async {
+    final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
     final ValueNotifier<DateTime?> fromDateNotifier = ValueNotifier<DateTime?>(null);
     final ValueNotifier<DateTime?> toDateNotifier = ValueNotifier<DateTime?>(null);
     String description = '';
@@ -775,151 +827,173 @@ class _LeaveScreenContent extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (context) => Dialog(
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          constraints: BoxConstraints(
-            maxWidth: 600,
-            maxHeight: MediaQuery.of(context).size.height * 0.8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppBar(
-                title: const Text('Extend Leave'),
-                centerTitle: true,
-                automaticallyImplyLeading: false,
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ValueListenableBuilder<DateTime?>(
-                        valueListenable: fromDateNotifier,
-                        builder: (context, fromDate, _) => TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'From Date',
-                            border: OutlineInputBorder(),
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppBar(
+                  title: const Text('Extend Leave'),
+                  centerTitle: true,
+                  automaticallyImplyLeading: false,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ValueListenableBuilder<DateTime?>(
+                          valueListenable: fromDateNotifier,
+                          builder: (context, fromDate, _) => TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'From Date',
+                              border: OutlineInputBorder(),
+                            ),
+                            readOnly: true,
+                            controller: TextEditingController(
+                              text: fromDate?.toString().split(' ')[0] ?? '',
+                            ),
+                            onTap: () async {
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate: leave.toDate.add(const Duration(days: 1)),
+                                firstDate: leave.toDate.add(const Duration(days: 1)),
+                                lastDate: leave.toDate.add(const Duration(days: 365)),
+                              );
+                              if (date != null) {
+                                fromDateNotifier.value = date;
+                                if (toDateNotifier.value != null &&
+                                    toDateNotifier.value!.isBefore(date)) {
+                                  toDateNotifier.value = date;
+                                }
+                              }
+                            },
                           ),
-                          readOnly: true,
-                          controller: TextEditingController(
-                            text: fromDate?.toString().split(' ')[0] ?? '',
-                          ),
-                          onTap: () async {
-                            final date = await showDatePicker(
-                              context: context,
-                              initialDate: leave.toDate.add(const Duration(days: 1)),
-                              firstDate: leave.toDate.add(const Duration(days: 1)),
-                              lastDate: leave.toDate.add(const Duration(days: 365)),
-                            );
-                            if (date != null) {
-                              fromDateNotifier.value = date;
-                              if (toDateNotifier.value != null &&
-                                  toDateNotifier.value!.isBefore(date)) {
+                        ),
+                        const SizedBox(height: 16),
+                        ValueListenableBuilder<DateTime?>(
+                          valueListenable: toDateNotifier,
+                          builder: (context, toDate, _) => TextFormField(
+                            decoration: const InputDecoration(
+                              labelText: 'To Date',
+                              border: OutlineInputBorder(),
+                            ),
+                            readOnly: true,
+                            controller: TextEditingController(
+                              text: toDate?.toString().split(' ')[0] ?? '',
+                            ),
+                            onTap: () async {
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate:
+                                    fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
+                                firstDate:
+                                    fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
+                                lastDate: leave.toDate.add(const Duration(days: 365)),
+                              );
+                              if (date != null) {
                                 toDateNotifier.value = date;
                               }
-                            }
-                          },
+                            },
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      ValueListenableBuilder<DateTime?>(
-                        valueListenable: toDateNotifier,
-                        builder: (context, toDate, _) => TextFormField(
+                        const SizedBox(height: 16),
+                        TextFormField(
                           decoration: const InputDecoration(
-                            labelText: 'To Date',
+                            labelText: 'Description',
                             border: OutlineInputBorder(),
                           ),
-                          readOnly: true,
-                          controller: TextEditingController(
-                            text: toDate?.toString().split(' ')[0] ?? '',
-                          ),
-                          onTap: () async {
-                            final date = await showDatePicker(
-                              context: context,
-                              initialDate:
-                                  fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
-                              firstDate:
-                                  fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
-                              lastDate: leave.toDate.add(const Duration(days: 365)),
-                            );
-                            if (date != null) {
-                              toDateNotifier.value = date;
+                          maxLines: 3,
+                          onChanged: (value) => description = value,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            final result = await FilePicker.platform.pickFiles();
+                            if (result != null) {
+                              attachmentPath = result.files.single.path;
+                              showCustomSnackBar(
+                                context,
+                                'File selected: ${result.files.single.name}',
+                                true,
+                              );
                             }
                           },
+                          icon: const Icon(Icons.attach_file),
+                          label: const Text('Add Document'),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
-                          border: OutlineInputBorder(),
-                        ),
-                        maxLines: 3,
-                        onChanged: (value) => description = value,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          final result = await FilePicker.platform.pickFiles();
-                          if (result != null) {
-                            attachmentPath = result.files.single.path;
-                            showCustomSnackBar(
-                              context,
-                              'File selected: ${result.files.single.name}',
-                              true,
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.attach_file),
-                        label: const Text('Add Document'),
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: () async {
-                          if (fromDateNotifier.value != null &&
-                              toDateNotifier.value != null &&
-                              description.isNotEmpty) {
-                            final result = await controller.extendLeave(
-                              appId: leave.id.toString(),
-                              fromDate: fromDateNotifier.value!,
-                              toDate: toDateNotifier.value!,
-                              description: description,
-                              attachmentPath: attachmentPath,
-                            );
+                        const SizedBox(height: 24),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: isLoadingNotifier,
+                          builder: (context, isLoading, _) => FilledButton(
+                            onPressed: isLoading
+                                ? null
+                                : () async {
+                                    if (fromDateNotifier.value != null &&
+                                        toDateNotifier.value != null &&
+                                        description.isNotEmpty) {
+                                      isLoadingNotifier.value = true;
+                                      try {
+                                        final result = await controller.extendLeave(
+                                          appId: leave.id.toString(),
+                                          fromDate: fromDateNotifier.value!,
+                                          toDate: toDateNotifier.value!,
+                                          description: description,
+                                          attachmentPath: attachmentPath,
+                                        );
 
-                            if (result.success) {
-                              Navigator.pop(context); // Close extend dialog
-                              Navigator.pop(context); // Close details dialog
-                              showCustomSnackBar(context, result.message, true);
-                            } else {
-                              showCustomSnackBar(context, result.message, false);
-                            }
-                          } else {
-                            showCustomSnackBar(
-                              context,
-                              'Please fill all required fields',
-                              false,
-                            );
-                          }
-                        },
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 50),
+                                        if (result.success) {
+                                          Navigator.pop(context); // Close extend dialog
+                                          Navigator.pop(context); // Close details dialog
+                                          showCustomSnackBar(context, result.message, true);
+                                        } else {
+                                          showCustomSnackBar(context, result.message, false);
+                                        }
+                                      } finally {
+                                        isLoadingNotifier.value = false;
+                                      }
+                                    } else {
+                                      showCustomSnackBar(
+                                        context,
+                                        'Please fill all required fields',
+                                        false,
+                                      );
+                                    }
+                                  },
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 50),
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : const Text('Submit'),
+                          ),
                         ),
-                        child: const Text('Submit'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
