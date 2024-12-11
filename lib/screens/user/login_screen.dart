@@ -104,15 +104,15 @@ class _LoginScreenContent extends StatelessWidget {
     return TextFormField(
       controller: controller.emailController,
       decoration: InputDecoration(
-        labelText: 'Email',
-        prefixIcon: const Icon(Icons.email_outlined),
+        labelText: 'Username',
+        prefixIcon: const Icon(Icons.person_outline),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
         ),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return 'Please enter your email';
+          return 'Please enter your username';
         }
         return null;
       },

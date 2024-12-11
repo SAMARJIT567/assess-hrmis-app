@@ -54,16 +54,24 @@ class GlobalMasterDataProvider extends ChangeNotifier {
   }
 
   String getDesignationNameById(int designationId) {
+  try {
     return _masterData?.designations
             .firstWhere((desig) => desig.id == designationId)
             .name ??
         'N/A';
+  } catch (e) {
+    return 'N/A';
   }
+}
 
   String getDepartmentSectionNameById(int departmentSectionId) {
-    return _masterData?.departmentSections
-            .firstWhere((section) => section.id == departmentSectionId)
-            .name ??
-        'N/A';
+    try {
+      return _masterData?.departmentSections
+              .firstWhere((section) => section.id == departmentSectionId)
+              .name ??
+          'N/A';
+    } catch (e) {
+      return 'N/A';
+    }
   }
 }
