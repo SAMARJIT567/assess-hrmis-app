@@ -183,7 +183,9 @@ class ZoneController extends ChangeNotifier {
           String? bssid = await info.getWifiBSSID() ?? '';
 
           PLog.info("user ssid $bssid zone bssid: ${zone.bssid}");
-          if (bssid != zone.bssid) {
+          
+
+          if (_currentZone!.wifiCheck == "Yes" && bssid != zone.bssid) {
             // Show a popup if the bssid does not match
             _showWifiPopup(context);
           }
@@ -290,7 +292,7 @@ class ZoneController extends ChangeNotifier {
     String? bssid = await info.getWifiBSSID() ?? '';
 
     PLog.info("user ssid $bssid zone bssid: ${_currentZone?.bssid}");
-    if (bssid != _currentZone?.bssid) {
+    if (_currentZone?.wifiCheck == "Yes" && bssid != _currentZone?.bssid) {
       // Show a popup if the bssid does not match
       _showWifiPopup(context);
       return AttendanceResult.error('Not connected to Office Wi-Fi');

@@ -21,6 +21,7 @@ class Zone {
   final String status;
   final String ssid;
   final String bssid;
+  final String wifiCheck;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
@@ -32,6 +33,7 @@ class Zone {
     required this.status,
     required this.ssid,
     required this.bssid,
+    required this.wifiCheck,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -53,6 +55,7 @@ class Zone {
       status: json['status'],
       ssid: json['ssid'],
       bssid: json['bssid'],
+      wifiCheck: json['wifi_check'],
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : null,

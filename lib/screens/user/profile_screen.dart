@@ -75,7 +75,7 @@ class _ProfileScreenContent extends StatelessWidget {
                                 backgroundImage: NetworkImage(
                                   controller.employee?.profilePath != null
                                       ? "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"
-                                      : Helper.getDefaultAvatarUrl(controller.user?.name),
+                                      : Helper.getDefaultAvatarUrl(controller.user?.name, gender: controller.employee?.gender),
                                 ),
                                 onBackgroundImageError: (exception, stackTrace) {
                                   // If profile image fails, it will automatically use the default avatar

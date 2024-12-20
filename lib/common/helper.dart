@@ -174,10 +174,14 @@ class Helper {
   /// Generates a random default avatar URL using DiceBear API
   ///
   /// Takes an optional [name] parameter as base seed.
+  /// Takes an optional [gender] parameter to influence avatar generation.
   /// Returns a URL string for a random avatar image.
-  static String getDefaultAvatarUrl(String? name) {
+  static String getDefaultAvatarUrl(String? name, {String? gender}) {
     final random = math.Random();
     final randomSeed = '${name ?? 'default'}_${random.nextInt(10000)}';
-    return 'https://api.dicebear.com/7.x/avataaars/png?seed=${Uri.encodeComponent(randomSeed)}&backgroundColor=b6e3f4,c0aede,d1d4f9&radius=50';
+    final genderQuery = gender != null 
+      ? '&sex=${gender.toLowerCase() == 'female' ? 'female' : 'male'}' 
+      : '';
+    return 'https://api.dicebear.com/7.x/avataaars/png?seed=${Uri.encodeComponent(randomSeed)}$genderQuery&backgroundColor=b6e3f4,c0aede,d1d4f9&radius=50';
   }
 }
