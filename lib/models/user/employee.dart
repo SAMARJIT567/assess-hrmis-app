@@ -6,14 +6,14 @@ class Employee {
   final String? firstName;
   final String? middleName;
   final String? lastName;
-  final int? religionId;
-  final int? casteId;
+  final String? religionId;
+  final String? casteId;
   final String? category;
   final String? nationality;
   final String? motherTongue;
   final DateTime? dob;
   final String? placeOfBirth;
-  final int? maritalStatusId;
+  final String? maritalStatusId;
   final DateTime? marriageDate;
   final String? spouseName;
   final String? bloodGroup;

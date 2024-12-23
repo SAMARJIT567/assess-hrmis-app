@@ -177,6 +177,7 @@ class _ProfileScreenContent extends StatelessWidget {
                               value:
                                   '${controller.employee?.presentAddress1 ?? ''}, ${controller.employee?.presentCity ?? ''}',
                               icon: Icons.location_on,
+                              isMultiLine: true,
                             ),
                           ],
                         ),
@@ -262,6 +263,7 @@ class _ProfileScreenContent extends StatelessWidget {
     required String title,
     String? value,
     IconData? icon,
+    bool isMultiLine = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     
@@ -285,13 +287,30 @@ class _ProfileScreenContent extends StatelessWidget {
                     color: colorScheme.onSurface,
                   ),
                 ),
-                Text(
-                  value ?? 'N/A',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: colorScheme.onSurfaceVariant,
+                const SizedBox(width: 12),
+                if (isMultiLine)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          value ?? 'N/A',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Text(
+                    value ?? 'N/A',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
