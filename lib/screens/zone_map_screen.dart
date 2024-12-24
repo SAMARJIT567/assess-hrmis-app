@@ -127,7 +127,7 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                   ),
                 ),
               ),
-            if (controller.currentZone == null)
+            if (controller.currentZone == null && controller.noZoneRequired != "yes")
               Container(
                 color: Colors.black54,
                 child: Center(
@@ -150,7 +150,8 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                   ),
                 ),
               ),
-            if (controller.currentZone != null)
+            if ((controller.currentZone != null || controller.noZoneRequired == "yes") && 
+                controller.currentLocation != null)
               Positioned(
                 bottom: 16,
                 left: 16,
@@ -172,23 +173,32 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Current Zone: ${controller.currentZone!.name}',
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          controller.noZoneRequired == "yes" 
+                            ? 'Current Location: ${controller.currentLocationName ?? 'Unknown'}' 
+                            : 'Current Zone: ${controller.currentZone!.name}',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                           textAlign: TextAlign.center,
                         ),
+                        // if (controller.noZoneRequired == "no" && 
+                        //     controller.distanceToClosestZone != null)
+                        //   Padding(
+                        //     padding: const EdgeInsets.only(top: 8.0),
+                        //     child: Text(
+                        //       'Distance to Closest Zone: ${controller.distanceToClosestZone?.toStringAsFixed(2)} km',
+                        //       style: Theme.of(context).textTheme.bodyMedium,
+                        //       textAlign: TextAlign.center,
+                        //     ),
+                        //   ),
                         const SizedBox(height: 8),
                         ElevatedButton(
                           onPressed: () async {
-                            final result =
-                                await controller.submitAttendance(context);
+                            final result = await controller.submitAttendance(context);
                             if (result.success) {
                               showCustomSnackBar(context, result.message, true);
                             } else {
-                              showCustomSnackBar(
-                                  context, result.message, false);
+                              showCustomSnackBar(context, result.message, false);
                             }
                           },
                           child: const Text('Submit Attendance'),

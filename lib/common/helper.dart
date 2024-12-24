@@ -5,6 +5,7 @@ import 'package:pretty_logger/pretty_logger.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/routes/routes.dart';
 import 'dart:math' as math;
+import 'package:geocoding/geocoding.dart' as geocoding;
 
 class Helper {
   
@@ -183,5 +184,32 @@ class Helper {
       ? '&sex=${gender.toLowerCase() == 'female' ? 'female' : 'male'}' 
       : '';
     return 'https://api.dicebear.com/7.x/avataaars/png?seed=${Uri.encodeComponent(randomSeed)}$genderQuery&backgroundColor=b6e3f4,c0aede,d1d4f9&radius=50';
+  }
+
+  /// Fetches the location name for given coordinates
+  ///
+  /// Returns the most specific location name available:
+  /// 1. Locality (city/town)
+  /// 2. Sublocality 
+  /// 3. Name
+  /// 4. 'Unknown Location' if no name is found
+  Future<String?> getLocationName(Position position) async {
+    try {
+      List<geocoding.Placemark> placemarks = await geocoding.placemarkFromCoordinates(
+        position.latitude, 
+        position.longitude
+      );
+
+      // PLog.info("Fetched location name: ${placemarks ?? 'Unknown Location'}");
+
+      if (placemarks.isNotEmpty) {
+        geocoding.Placemark place = placemarks[0];
+        return '${place.street}, ${place.locality}, ${place.subLocality}, ${place.subAdministrativeArea} , ${place.administrativeArea}, ${place.country}' ?? 'Unknown Location';
+      }
+      return null;
+    } catch (e) {
+      PLog.error("Error fetching location name: $e");
+      return null;
+    }
   }
 }

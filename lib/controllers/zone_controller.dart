@@ -33,7 +33,11 @@ class ZoneController extends ChangeNotifier {
 
   double? get distanceToClosestZone => _distanceToClosestZone;
 
-  String _noZoneRequired = "yes";
+  String _noZoneRequired = "no";
+  String get noZoneRequired => _noZoneRequired;
+
+  String? _currentLocationName;
+  String? get currentLocationName => _currentLocationName;
 
   ZoneController(BuildContext context) {
     _startLocationTracking(context);
@@ -67,7 +71,7 @@ class ZoneController extends ChangeNotifier {
   Future<void> fetchZones() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
-    // try {
+    try {
       final response = await ApiBaseHelper.get(
         '${dotenv.env['LEAVE_APP']}${dotenv.env['ZONES']}',
       );
@@ -75,6 +79,7 @@ class ZoneController extends ChangeNotifier {
       if (response.statusCode == 200) {
         final List<dynamic> zonesData = response.data['zones'];
         // final _noZoneRequired = response.data['no_zone_required'];
+        _noZoneRequired = response.data['no_zone_required'] ?? "no";
 
         PLog.info("no zone required: $_noZoneRequired");
 
@@ -83,15 +88,15 @@ class ZoneController extends ChangeNotifier {
       } else {
         _apiStatus = ApiCallStatus.error;
       }
-    // } on DioException catch (error) {
-    //   switch (error.type) {
-    //     case DioExceptionType.connectionError:
-    //       _apiStatus = ApiCallStatus.networkError;
-    //       break;
-    //     default:
-    //       _apiStatus = ApiCallStatus.error;
-    //   }
-    // }
+    } on DioException catch (error) {
+      switch (error.type) {
+        case DioExceptionType.connectionError:
+          _apiStatus = ApiCallStatus.networkError;
+          break;
+        default:
+          _apiStatus = ApiCallStatus.error;
+      }
+    }
     notifyListeners();
   }
 
@@ -154,6 +159,7 @@ class ZoneController extends ChangeNotifier {
         _currentLocation = position;
         _checkZones(context);
         _updateDistanceToClosestZone();
+        _currentLocationName = await Helper().getLocationName(position);
         notifyListeners();
       }
     } catch (e) {
@@ -190,7 +196,6 @@ class ZoneController extends ChangeNotifier {
           String? bssid = await info.getWifiBSSID() ?? '';
 
           PLog.info("user ssid $bssid zone bssid: ${zone.bssid}");
-          
 
           if (_currentZone!.wifiCheck == "Yes" && bssid != zone.bssid) {
             // Show a popup if the bssid does not match
@@ -305,9 +310,11 @@ class ZoneController extends ChangeNotifier {
       return AttendanceResult.error('Not connected to Office Wi-Fi');
     }
 
-    if (_currentZone == null || _currentLocation == null) {
-      return AttendanceResult.error(
-          'Current zone or location is not available.');
+    if (_noZoneRequired == "no") {
+      if (_currentZone == null || _currentLocation == null) {
+        return AttendanceResult.error(
+            'Current zone or location is not available.');
+      }
     }
 
     // Check camera permission
@@ -346,7 +353,7 @@ class ZoneController extends ChangeNotifier {
 
             // Send the data and return the result
             return await _sendAttendanceData(compressedImagePath,
-                _currentLocation!, imei, ssid, bssid, _currentZone!.id);
+                _currentLocation!, imei, ssid, bssid, _currentZone?.id ?? 0);
           },
         ),
       ),
@@ -476,14 +483,17 @@ class ZoneController extends ChangeNotifier {
     for (var zone in _zones) {
       // Calculate distance to the polygon's boundary
       double distance = _calculateDistanceToPolygon(
-        LatLng(lat: _currentLocation!.latitude, lng: _currentLocation!.longitude), 
-        zone.coordinates
-      );
-      
+          LatLng(
+              lat: _currentLocation!.latitude,
+              lng: _currentLocation!.longitude),
+          zone.coordinates);
+
       minDistance = min(minDistance, distance);
     }
 
-    return minDistance == double.infinity ? null : minDistance / 1000; // Convert to kilometers
+    return minDistance == double.infinity
+        ? null
+        : minDistance / 1000; // Convert to kilometers
   }
 
   /// Calculates the distance from a point to the nearest point on a polygon
@@ -494,7 +504,7 @@ class ZoneController extends ChangeNotifier {
     for (int i = 0; i < polygon.length; i++) {
       LatLng start = polygon[i];
       LatLng end = polygon[(i + 1) % polygon.length];
-      
+
       double distance = _distanceToLineSegment(point, start, end);
       minDistance = min(minDistance, distance);
     }
@@ -505,10 +515,8 @@ class ZoneController extends ChangeNotifier {
   /// Calculates the shortest distance from a point to a line segment
   double _distanceToLineSegment(LatLng point, LatLng start, LatLng end) {
     // Haversine distance calculation
-    final distance = Geolocator.distanceBetween(
-      point.lat, point.lng, 
-      start.lat, start.lng
-    );
+    final distance =
+        Geolocator.distanceBetween(point.lat, point.lng, start.lat, start.lng);
 
     return distance;
   }
