@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map/flutter_map.dart' as flutter_map;
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 import 'package:provider/provider.dart';
@@ -17,13 +17,33 @@ class ZoneMapScreen extends StatelessWidget {
   }
 }
 
-class _ZoneMapScreenContent extends StatelessWidget {
+class _ZoneMapScreenContent extends StatefulWidget {
   const _ZoneMapScreenContent();
+
+  @override
+  State<_ZoneMapScreenContent> createState() => _ZoneMapScreenContentState();
+}
+
+class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
+  final flutter_map.MapController _mapController = flutter_map.MapController();
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ZoneController>();
     final colorScheme = Theme.of(context).colorScheme;
+
+    // Dynamically center the map when current location is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (controller.currentLocation != null) {
+        _mapController.move(
+          latlong.LatLng(
+            controller.currentLocation!.latitude, 
+            controller.currentLocation!.longitude
+          ), 
+          19  // Maintain the original zoom level
+        );
+      }
+    });
 
     return ApiHandleUiWidget(
       apiCallStatus: controller.apiStatus,
@@ -35,20 +55,21 @@ class _ZoneMapScreenContent extends StatelessWidget {
         ),
         body: Stack(
           children: [
-            FlutterMap(
-              options: const MapOptions(
-                initialCenter: latlong.LatLng(26.184189, 91.769204),
+            flutter_map.FlutterMap(
+              mapController: _mapController,
+              options: flutter_map.MapOptions(
+                initialCenter: const latlong.LatLng(26.184189, 91.769204),
                 initialZoom: 19,
                 minZoom: 15,
                 maxZoom: 30,
               ),
               children: [
-                TileLayer(
+                flutter_map.TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 ),
-                PolygonLayer(
+                flutter_map.PolygonLayer(
                   polygons: controller.zones
-                      .map((zone) => Polygon(
+                      .map((zone) => flutter_map.Polygon(
                             points: zone.coordinates
                                 .map((coord) =>
                                     latlong.LatLng(coord.lat, coord.lng))
@@ -60,9 +81,9 @@ class _ZoneMapScreenContent extends StatelessWidget {
                       .toList(),
                 ),
                 if (controller.currentLocation != null)
-                  MarkerLayer(
+                  flutter_map.MarkerLayer(
                     markers: [
-                      Marker(
+                      flutter_map.Marker(
                         point: latlong.LatLng(
                           controller.currentLocation!.latitude,
                           controller.currentLocation!.longitude,

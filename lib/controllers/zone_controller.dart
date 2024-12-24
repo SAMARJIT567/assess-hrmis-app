@@ -30,7 +30,10 @@ class ZoneController extends ChangeNotifier {
   List<Zone> get zones => _zones;
   Position? get currentLocation => _currentLocation;
   Zone? get currentZone => _currentZone;
+
   double? get distanceToClosestZone => _distanceToClosestZone;
+
+  String _noZoneRequired = "yes";
 
   ZoneController(BuildContext context) {
     _startLocationTracking(context);
@@ -64,27 +67,31 @@ class ZoneController extends ChangeNotifier {
   Future<void> fetchZones() async {
     _apiStatus = ApiCallStatus.loading;
     notifyListeners();
-    try {
+    // try {
       final response = await ApiBaseHelper.get(
         '${dotenv.env['LEAVE_APP']}${dotenv.env['ZONES']}',
       );
 
       if (response.statusCode == 200) {
         final List<dynamic> zonesData = response.data['zones'];
+        // final _noZoneRequired = response.data['no_zone_required'];
+
+        PLog.info("no zone required: $_noZoneRequired");
+
         _zones = zonesData.map((json) => Zone.fromJson(json)).toList();
         _apiStatus = ApiCallStatus.success;
       } else {
         _apiStatus = ApiCallStatus.error;
       }
-    } on DioException catch (error) {
-      switch (error.type) {
-        case DioExceptionType.connectionError:
-          _apiStatus = ApiCallStatus.networkError;
-          break;
-        default:
-          _apiStatus = ApiCallStatus.error;
-      }
-    }
+    // } on DioException catch (error) {
+    //   switch (error.type) {
+    //     case DioExceptionType.connectionError:
+    //       _apiStatus = ApiCallStatus.networkError;
+    //       break;
+    //     default:
+    //       _apiStatus = ApiCallStatus.error;
+    //   }
+    // }
     notifyListeners();
   }
 
@@ -112,35 +119,35 @@ class ZoneController extends ChangeNotifier {
         ),
       );
 
-      if (positionMock.isMocked) {
-        // Show alert dialog for mock location
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: const Text('Mock Location Detected'),
-              content: const Text(
-                  'Please disable mock location/fake GPS app.'),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    if (Platform.isAndroid) {
-                      const intent = AndroidIntent(
-                        action: 'android.settings.LOCATION_SOURCE_SETTINGS',
-                      );
-                      intent.launch();
-                    }
-                  },
-                  child: const Text('OK'),
-                ),
-              ],
-            );
-          },
-        );
-        return;
-      }
+      // if (positionMock.isMocked) {
+      //   // Show alert dialog for mock location
+      //   showDialog(
+      //     context: context,
+      //     barrierDismissible: false,
+      //     builder: (BuildContext context) {
+      //       return AlertDialog(
+      //         title: const Text('Mock Location Detected'),
+      //         content: const Text(
+      //             'Please disable mock location/fake GPS app.'),
+      //         actions: [
+      //           TextButton(
+      //             onPressed: () {
+      //               Navigator.of(context).pop();
+      //               if (Platform.isAndroid) {
+      //                 const intent = AndroidIntent(
+      //                   action: 'android.settings.LOCATION_SOURCE_SETTINGS',
+      //                 );
+      //                 intent.launch();
+      //               }
+      //             },
+      //             child: const Text('OK'),
+      //           ),
+      //         ],
+      //       );
+      //     },
+      //   );
+      //   return;
+      // }
 
       Position? position = await Helper().getLocation();
       if (position != null) {
