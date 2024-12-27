@@ -124,35 +124,35 @@ class ZoneController extends ChangeNotifier {
         ),
       );
 
-      // if (positionMock.isMocked) {
-      //   // Show alert dialog for mock location
-      //   showDialog(
-      //     context: context,
-      //     barrierDismissible: false,
-      //     builder: (BuildContext context) {
-      //       return AlertDialog(
-      //         title: const Text('Mock Location Detected'),
-      //         content: const Text(
-      //             'Please disable mock location/fake GPS app.'),
-      //         actions: [
-      //           TextButton(
-      //             onPressed: () {
-      //               Navigator.of(context).pop();
-      //               if (Platform.isAndroid) {
-      //                 const intent = AndroidIntent(
-      //                   action: 'android.settings.LOCATION_SOURCE_SETTINGS',
-      //                 );
-      //                 intent.launch();
-      //               }
-      //             },
-      //             child: const Text('OK'),
-      //           ),
-      //         ],
-      //       );
-      //     },
-      //   );
-      //   return;
-      // }
+      if (positionMock.isMocked) {
+        // Show alert dialog for mock location
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('Mock Location Detected'),
+              content: const Text(
+                  'Please disable mock location/fake GPS app.'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    if (Platform.isAndroid) {
+                      const intent = AndroidIntent(
+                        action: 'android.settings.LOCATION_SOURCE_SETTINGS',
+                      );
+                      intent.launch();
+                    }
+                  },
+                  child: const Text('OK'),
+                ),
+              ],
+            );
+          },
+        );
+        return;
+      }
 
       Position? position = await Helper().getLocation();
       if (position != null) {
