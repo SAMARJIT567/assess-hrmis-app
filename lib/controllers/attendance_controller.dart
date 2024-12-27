@@ -27,7 +27,7 @@ class AttendanceController extends ChangeNotifier {
 
   String _weekendDay = 'Sunday';
 
-  List<int> weekendDays = [];
+  List<int> weekendDays = [DateTime.sunday];
 
   void setWeekend(String weekendDay) {
     _weekendDay = weekendDay;
@@ -117,8 +117,9 @@ class AttendanceController extends ChangeNotifier {
 
         setWeekend(response.data['weekend']);
         weekendDays =
-            Helper().convertWeekendStringToDayNumbers(response.data['weekend']);
+            Helper().convertWeekendStringToDayNumbers(response.data['weekend']) ?? [];
 
+        PLog.info("Weekend days: $weekendDays");
         PLog.info("In fetch month: $month $year");
         calculateAttendanceSummary(month: month, year: year);
 
