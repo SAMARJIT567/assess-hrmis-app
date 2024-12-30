@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:gmda_hr/routes/routes.dart';
 import 'package:gmda_hr/ui/ui.dart';
-import 'package:lottie/lottie.dart';
 
 class SomeThingErrorWidget extends StatefulWidget {
   const SomeThingErrorWidget({super.key});

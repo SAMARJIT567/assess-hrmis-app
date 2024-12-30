@@ -6,10 +6,10 @@ class CameraPreviewScreen extends StatefulWidget {
   final Function(String) onImageCaptured;
 
   const CameraPreviewScreen({
-    Key? key,
+    super.key,
     required this.camera,
     required this.onImageCaptured,
-  }) : super(key: key);
+  });
 
   @override
   _CameraPreviewScreenState createState() => _CameraPreviewScreenState();

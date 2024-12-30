@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' as flutter_map;
-import 'package:gmda_hr/ui/ui.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 import 'package:provider/provider.dart';
+import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/controllers/controllers.dart';
 
 class ZoneMapScreen extends StatelessWidget {

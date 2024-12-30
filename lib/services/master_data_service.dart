@@ -1,6 +1,6 @@
-import 'package:gmda_hr/models/master_data_model.dart';
-import 'package:gmda_hr/services/base_api_client.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:gmda_hr/models/models.dart';
+import 'package:gmda_hr/services/services.dart';
 
 class MasterDataService {
   static Future<MasterDataModel> fetchMasterData() async {

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:pretty_logger/pretty_logger.dart';
-import 'package:gmda_hr/ui/ui.dart';
-import 'package:gmda_hr/routes/routes.dart';
 import 'dart:math' as math;
 import 'package:geocoding/geocoding.dart' as geocoding;
+import 'package:gmda_hr/ui/ui.dart';
+import 'package:gmda_hr/routes/routes.dart';
 
 class Helper {
   /// Requests location permission and returns the current position of the device.

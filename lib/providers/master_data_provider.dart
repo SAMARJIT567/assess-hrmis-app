@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:gmda_hr/models/master_data_model.dart';
-import 'package:gmda_hr/services/master_data_service.dart';
+import 'package:gmda_hr/models/models.dart';
+import 'package:gmda_hr/services/services.dart';
 
 // Global singleton provider for master data
 class GlobalMasterDataProvider extends ChangeNotifier {

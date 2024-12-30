@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:gmda_hr/ui/ui.dart';
 import 'package:gmda_hr/routes/routes.dart';
-import 'package:lottie/lottie.dart';
 
 class EmptyDataWidget extends StatefulWidget {
   const EmptyDataWidget({super.key});

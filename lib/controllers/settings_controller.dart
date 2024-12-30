@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gmda_hr/services/settings/settings_manager.dart';
+import 'package:gmda_hr/services/services.dart';
 
 class SettingsController extends ChangeNotifier {
   bool _isDarkMode = false;

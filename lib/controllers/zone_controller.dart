@@ -4,19 +4,19 @@ import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:gmda_hr/common/common.dart';
-import 'package:gmda_hr/models/models.dart';
-import 'package:gmda_hr/services/services.dart';
+import 'package:pretty_logger/pretty_logger.dart';
+import 'package:image/image.dart' as img;
+import 'package:url_launcher/url_launcher.dart';
 import 'package:dio/dio.dart';
 import 'package:camera/camera.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:gmda_hr/common/common.dart';
+import 'package:gmda_hr/models/models.dart';
+import 'package:gmda_hr/services/services.dart';
 import 'package:gmda_hr/screens/screens.dart';
-import 'package:pretty_logger/pretty_logger.dart';
-import 'package:image/image.dart' as img;
-import 'package:url_launcher/url_launcher.dart';
 
 class ZoneController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;

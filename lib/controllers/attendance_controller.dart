@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:pretty_logger/pretty_logger.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
-import 'package:pretty_logger/pretty_logger.dart';
 
 class AttendanceController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
