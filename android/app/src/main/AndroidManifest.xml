@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.CAMERA" />
     
     <application
-        android:label="gmda_hr"
+        android:label="GMDA HRMS"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity
