@@ -54,3 +54,10 @@ flutter:
     - assets/
     - assets/lottie/
     - .env
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/logo-with-bg.png"
+  adaptive_icon_background: "assets/logo-with-bg.png"
+  adaptive_icon_foreground: "assets/logo-with-bg.png"
