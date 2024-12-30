@@ -132,8 +132,7 @@ class ZoneController extends ChangeNotifier {
           builder: (BuildContext context) {
             return AlertDialog(
               title: const Text('Mock Location Detected'),
-              content: const Text(
-                  'Please disable mock location/fake GPS app.'),
+              content: const Text('Please disable mock location/fake GPS app.'),
               actions: [
                 TextButton(
                   onPressed: () {

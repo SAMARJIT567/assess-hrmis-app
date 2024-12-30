@@ -86,7 +86,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                             _isLoading = true;
                           });
                           final image = await _controller.takePicture();
-                          final result = await widget.onImageCaptured(image.path);
+                          final result =
+                              await widget.onImageCaptured(image.path);
                           setState(() {
                             _isLoading = false;
                           });

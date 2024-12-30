@@ -13,10 +13,7 @@ class SettingsManager {
 
   // Theme Mode Management
   Future<void> setThemeMode(bool isDarkMode) async {
-    await _secureStorage.write(
-      key: _themeKey, 
-      value: isDarkMode.toString()
-    );
+    await _secureStorage.write(key: _themeKey, value: isDarkMode.toString());
   }
 
   Future<bool> getThemeMode() async {
@@ -27,13 +24,12 @@ class SettingsManager {
   // Account Deletion Preference
   Future<void> setAccountDeletionPreference(bool canDelete) async {
     await _secureStorage.write(
-      key: _accountDeleteKey, 
-      value: canDelete.toString()
-    );
+        key: _accountDeleteKey, value: canDelete.toString());
   }
 
   Future<bool> getAccountDeletionPreference() async {
-    final String? deleteValue = await _secureStorage.read(key: _accountDeleteKey);
+    final String? deleteValue =
+        await _secureStorage.read(key: _accountDeleteKey);
     return deleteValue == 'true';
   }
 

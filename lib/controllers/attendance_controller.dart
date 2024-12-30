@@ -117,7 +117,7 @@ class AttendanceController extends ChangeNotifier {
 
         setWeekend(response.data['weekend']);
         weekendDays =
-            Helper().convertWeekendStringToDayNumbers(response.data['weekend']) ?? [];
+            Helper().convertWeekendStringToDayNumbers(response.data['weekend']);
 
         PLog.info("Weekend days: $weekendDays");
         PLog.info("In fetch month: $month $year");

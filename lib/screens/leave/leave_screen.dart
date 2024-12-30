@@ -90,16 +90,20 @@ class _LeaveScreenContent extends StatelessWidget {
                         minHeight: 130,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               leaveType.name,
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -113,7 +117,9 @@ class _LeaveScreenContent extends StatelessWidget {
                                       .textTheme
                                       .bodyMedium
                                       ?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                         fontWeight: FontWeight.bold,
                                       ),
                                 ),
@@ -127,7 +133,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                       .textTheme
                                       .bodySmall
                                       ?.copyWith(
-                                        color: Theme.of(context).colorScheme.error,
+                                        color:
+                                            Theme.of(context).colorScheme.error,
                                       ),
                                 ),
                               ],
@@ -183,7 +190,7 @@ class _LeaveScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3),
+              .withValues(alpha: 0.3),
           margin: const EdgeInsets.only(bottom: 16.0),
           child: InkWell(
             onTap: () => _showLeaveDetailsDialog(context, leave, controller),
@@ -198,7 +205,8 @@ class _LeaveScreenContent extends StatelessWidget {
                       Expanded(
                         child: Text(
                           controller.leaveTypes
-                              .firstWhere((type) => type.id == leave.leaveTypeId)
+                              .firstWhere(
+                                  (type) => type.id == leave.leaveTypeId)
                               .name,
                           style:
                               Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -211,7 +219,7 @@ class _LeaveScreenContent extends StatelessWidget {
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: _getStatusColor(context, leave.status)
-                              .withOpacity(0.1),
+                              .withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: _getStatusColor(context, leave.status),
@@ -220,7 +228,10 @@ class _LeaveScreenContent extends StatelessWidget {
                         ),
                         child: Text(
                           leave.status,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
                                 color: _getStatusColor(context, leave.status),
                                 fontWeight: FontWeight.bold,
                               ),
@@ -238,7 +249,8 @@ class _LeaveScreenContent extends StatelessWidget {
                     Text(
                       'Reason: ${leave.reason}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -262,7 +274,7 @@ class _LeaveScreenContent extends StatelessWidget {
       case 'submitted':
         return Theme.of(context).colorScheme.secondary;
       case 'cancelled':
-        return Theme.of(context).colorScheme.error.withOpacity(0.7);
+        return Theme.of(context).colorScheme.error.withValues(alpha: 0.7);
       default:
         return Theme.of(context).colorScheme.primary;
     }
@@ -309,8 +321,8 @@ class _LeaveScreenContent extends StatelessWidget {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -322,12 +334,18 @@ class _LeaveScreenContent extends StatelessWidget {
                             decoration: const InputDecoration(
                               labelText: 'Leave Type',
                               border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8), // Adjust padding
                             ),
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontSize: 14, // Slightly smaller font size
-                            ),
-                            dropdownColor: Theme.of(context).colorScheme.surface,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  fontSize: 14, // Slightly smaller font size
+                                ),
+                            dropdownColor:
+                                Theme.of(context).colorScheme.surface,
                             items: controller.leaveTypes.map((type) {
                               return DropdownMenuItem(
                                 value: type.id.toString(),
@@ -362,8 +380,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                 context: context,
                                 initialDate: DateTime.now(),
                                 firstDate: DateTime.now(),
-                                lastDate:
-                                    DateTime.now().add(const Duration(days: 365)),
+                                lastDate: DateTime.now()
+                                    .add(const Duration(days: 365)),
                               );
                               if (date != null) {
                                 startDateNotifier.value = date;
@@ -395,8 +413,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                     startDateNotifier.value ?? DateTime.now(),
                                 firstDate:
                                     startDateNotifier.value ?? DateTime.now(),
-                                lastDate:
-                                    DateTime.now().add(const Duration(days: 365)),
+                                lastDate: DateTime.now()
+                                    .add(const Duration(days: 365)),
                               );
                               if (date != null) {
                                 endDateNotifier.value = date;
@@ -438,9 +456,10 @@ class _LeaveScreenContent extends StatelessWidget {
                                     ),
                                     readOnly: true,
                                     controller: TextEditingController(
-                                      text:
-                                          halfDayDate?.toString().split(' ')[0] ??
-                                              '',
+                                      text: halfDayDate
+                                              ?.toString()
+                                              .split(' ')[0] ??
+                                          '',
                                     ),
                                     onTap: () async {
                                       if (startDateNotifier.value != null &&
@@ -484,7 +503,8 @@ class _LeaveScreenContent extends StatelessWidget {
                         // Attachment
                         ElevatedButton.icon(
                           onPressed: () async {
-                            final result = await FilePicker.platform.pickFiles();
+                            final result =
+                                await FilePicker.platform.pickFiles();
                             if (result != null) {
                               attachmentPath = result.files.single.path;
                               showCustomSnackBar(
@@ -512,21 +532,27 @@ class _LeaveScreenContent extends StatelessWidget {
                                         reason.isNotEmpty) {
                                       isLoadingNotifier.value = true;
                                       try {
-                                        final result = await controller.requestLeave(
+                                        final result =
+                                            await controller.requestLeave(
                                           leaveTypeId: selectedLeaveType!,
                                           startDate: startDateNotifier.value!,
                                           endDate: endDateNotifier.value!,
-                                          isHalfDay: isHalfDayNotifier.value ? 'yes' : 'no',
-                                          halfDayDate: halfDayDateNotifier.value,
+                                          isHalfDay: isHalfDayNotifier.value
+                                              ? 'yes'
+                                              : 'no',
+                                          halfDayDate:
+                                              halfDayDateNotifier.value,
                                           reason: reason,
                                           attachmentPath: attachmentPath,
                                         );
 
                                         if (result.success) {
                                           Navigator.pop(context);
-                                          showCustomSnackBar(context, result.message, true);
+                                          showCustomSnackBar(
+                                              context, result.message, true);
                                         } else {
-                                          showCustomSnackBar(context, result.message, false);
+                                          showCustomSnackBar(
+                                              context, result.message, false);
                                         }
                                       } finally {
                                         isLoadingNotifier.value = false;
@@ -548,7 +574,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                     height: 24,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
                                     ),
                                   )
                                 : const Text('Submit'),
@@ -559,11 +586,10 @@ class _LeaveScreenContent extends StatelessWidget {
                   ),
                 ),
               ],
-              ),
             ),
           ),
         ),
-      
+      ),
     );
   }
 
@@ -621,22 +647,23 @@ class _LeaveScreenContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      if (leave.status.toLowerCase() == 'approved' || leave.status.toLowerCase() == 'extension approved') ...[
+                      if (leave.status.toLowerCase() == 'approved' ||
+                          leave.status.toLowerCase() ==
+                              'extension approved') ...[
                         FilledButton(
-                          onPressed: () => _showWithdrawLeaveDialog(context, leave, controller),
+                          onPressed: () => _showWithdrawLeaveDialog(
+                              context, leave, controller),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(double.infinity, 50),
                           ),
                           child: const Text('Withdraw Leave'),
                         ),
                         const SizedBox(height: 16),
-                        
                       ],
-                      if (leave.status.toLowerCase() == 'approved' ) ...[
-                        
-                        
+                      if (leave.status.toLowerCase() == 'approved') ...[
                         FilledButton(
-                          onPressed: () => _showExtendLeaveDialog(context, leave, controller),
+                          onPressed: () => _showExtendLeaveDialog(
+                              context, leave, controller),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(double.infinity, 50),
                           ),
@@ -660,8 +687,10 @@ class _LeaveScreenContent extends StatelessWidget {
     LeaveController controller,
   ) async {
     final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
-    final ValueNotifier<DateTime?> fromDateNotifier = ValueNotifier<DateTime?>(null);
-    final ValueNotifier<DateTime?> toDateNotifier = ValueNotifier<DateTime?>(null);
+    final ValueNotifier<DateTime?> fromDateNotifier =
+        ValueNotifier<DateTime?>(null);
+    final ValueNotifier<DateTime?> toDateNotifier =
+        ValueNotifier<DateTime?>(null);
     String description = '';
     String? attachmentPath;
 
@@ -692,7 +721,8 @@ class _LeaveScreenContent extends StatelessWidget {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -737,7 +767,8 @@ class _LeaveScreenContent extends StatelessWidget {
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
                           onPressed: () async {
-                            final result = await FilePicker.platform.pickFiles();
+                            final result =
+                                await FilePicker.platform.pickFiles();
                             if (result != null) {
                               attachmentPath = result.files.single.path;
                               showCustomSnackBar(
@@ -760,7 +791,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                     if (description.isNotEmpty) {
                                       isLoadingNotifier.value = true;
                                       try {
-                                        final result = await controller.withdrawLeave(
+                                        final result =
+                                            await controller.withdrawLeave(
                                           appId: leave.id.toString(),
                                           fromDate: leave.fromDate,
                                           toDate: leave.toDate,
@@ -769,11 +801,15 @@ class _LeaveScreenContent extends StatelessWidget {
                                         );
 
                                         if (result.success) {
-                                          Navigator.pop(context); // Close withdraw dialog
-                                          Navigator.pop(context); // Close details dialog
-                                          showCustomSnackBar(context, result.message, true);
+                                          Navigator.pop(
+                                              context); // Close withdraw dialog
+                                          Navigator.pop(
+                                              context); // Close details dialog
+                                          showCustomSnackBar(
+                                              context, result.message, true);
                                         } else {
-                                          showCustomSnackBar(context, result.message, false);
+                                          showCustomSnackBar(
+                                              context, result.message, false);
                                         }
                                       } finally {
                                         isLoadingNotifier.value = false;
@@ -795,7 +831,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                     height: 24,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
                                     ),
                                   )
                                 : const Text('Submit'),
@@ -819,8 +856,10 @@ class _LeaveScreenContent extends StatelessWidget {
     LeaveController controller,
   ) async {
     final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
-    final ValueNotifier<DateTime?> fromDateNotifier = ValueNotifier<DateTime?>(null);
-    final ValueNotifier<DateTime?> toDateNotifier = ValueNotifier<DateTime?>(null);
+    final ValueNotifier<DateTime?> fromDateNotifier =
+        ValueNotifier<DateTime?>(null);
+    final ValueNotifier<DateTime?> toDateNotifier =
+        ValueNotifier<DateTime?>(null);
     String description = '';
     String? attachmentPath;
 
@@ -851,7 +890,8 @@ class _LeaveScreenContent extends StatelessWidget {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -869,9 +909,12 @@ class _LeaveScreenContent extends StatelessWidget {
                             onTap: () async {
                               final date = await showDatePicker(
                                 context: context,
-                                initialDate: leave.toDate.add(const Duration(days: 1)),
-                                firstDate: leave.toDate.add(const Duration(days: 1)),
-                                lastDate: leave.toDate.add(const Duration(days: 365)),
+                                initialDate:
+                                    leave.toDate.add(const Duration(days: 1)),
+                                firstDate:
+                                    leave.toDate.add(const Duration(days: 1)),
+                                lastDate:
+                                    leave.toDate.add(const Duration(days: 365)),
                               );
                               if (date != null) {
                                 fromDateNotifier.value = date;
@@ -898,11 +941,12 @@ class _LeaveScreenContent extends StatelessWidget {
                             onTap: () async {
                               final date = await showDatePicker(
                                 context: context,
-                                initialDate:
-                                    fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
-                                firstDate:
-                                    fromDateNotifier.value ?? leave.toDate.add(const Duration(days: 1)),
-                                lastDate: leave.toDate.add(const Duration(days: 365)),
+                                initialDate: fromDateNotifier.value ??
+                                    leave.toDate.add(const Duration(days: 1)),
+                                firstDate: fromDateNotifier.value ??
+                                    leave.toDate.add(const Duration(days: 1)),
+                                lastDate:
+                                    leave.toDate.add(const Duration(days: 365)),
                               );
                               if (date != null) {
                                 toDateNotifier.value = date;
@@ -922,7 +966,8 @@ class _LeaveScreenContent extends StatelessWidget {
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
                           onPressed: () async {
-                            final result = await FilePicker.platform.pickFiles();
+                            final result =
+                                await FilePicker.platform.pickFiles();
                             if (result != null) {
                               attachmentPath = result.files.single.path;
                               showCustomSnackBar(
@@ -947,7 +992,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                         description.isNotEmpty) {
                                       isLoadingNotifier.value = true;
                                       try {
-                                        final result = await controller.extendLeave(
+                                        final result =
+                                            await controller.extendLeave(
                                           appId: leave.id.toString(),
                                           fromDate: fromDateNotifier.value!,
                                           toDate: toDateNotifier.value!,
@@ -956,11 +1002,15 @@ class _LeaveScreenContent extends StatelessWidget {
                                         );
 
                                         if (result.success) {
-                                          Navigator.pop(context); // Close extend dialog
-                                          Navigator.pop(context); // Close details dialog
-                                          showCustomSnackBar(context, result.message, true);
+                                          Navigator.pop(
+                                              context); // Close extend dialog
+                                          Navigator.pop(
+                                              context); // Close details dialog
+                                          showCustomSnackBar(
+                                              context, result.message, true);
                                         } else {
-                                          showCustomSnackBar(context, result.message, false);
+                                          showCustomSnackBar(
+                                              context, result.message, false);
                                         }
                                       } finally {
                                         isLoadingNotifier.value = false;
@@ -982,7 +1032,8 @@ class _LeaveScreenContent extends StatelessWidget {
                                     height: 24,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
                                     ),
                                   )
                                 : const Text('Submit'),

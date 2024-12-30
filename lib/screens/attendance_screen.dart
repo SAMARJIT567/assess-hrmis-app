@@ -122,7 +122,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                     titleCentered: true,
                     headerPadding: const EdgeInsets.symmetric(vertical: 8),
                     titleTextStyle: TextStyle(
-                      fontSize: 18, 
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).textTheme.titleLarge?.color,
                     ),
@@ -130,11 +130,11 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                       color: Theme.of(context).colorScheme.surface,
                     ),
                     leftChevronIcon: Icon(
-                      Icons.chevron_left, 
+                      Icons.chevron_left,
                       color: Theme.of(context).iconTheme.color,
                     ),
                     rightChevronIcon: Icon(
-                      Icons.chevron_right, 
+                      Icons.chevron_right,
                       color: Theme.of(context).iconTheme.color,
                     ),
                   ),
@@ -155,7 +155,8 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                       fontSize: 14,
                     ),
                   ),
-                  daysOfWeekHeight: 40,  // Explicitly set height for days of week row
+                  daysOfWeekHeight:
+                      40, // Explicitly set height for days of week row
                   calendarFormat: CalendarFormat.month,
                   firstDay: DateTime(selectedYear, selectedMonth, 1),
                   lastDay: DateTime(selectedYear, selectedMonth + 1, 0),

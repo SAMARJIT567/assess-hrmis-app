@@ -192,7 +192,8 @@ class LeaveController extends ChangeNotifier {
 
       if (response.statusCode == 200) {
         await fetchLeaves(); // Refresh the leaves list
-        return LeaveResult.success('Leave withdrawal request submitted successfully');
+        return LeaveResult.success(
+            'Leave withdrawal request submitted successfully');
       } else {
         _apiStatus = ApiCallStatus.error;
         return LeaveResult.error('Failed to submit leave withdrawal request');
@@ -257,7 +258,8 @@ class LeaveController extends ChangeNotifier {
 
       if (response.statusCode == 200) {
         await fetchLeaves(); // Refresh the leaves list
-        return LeaveResult.success('Leave extension request submitted successfully');
+        return LeaveResult.success(
+            'Leave extension request submitted successfully');
       } else {
         _apiStatus = ApiCallStatus.error;
         return LeaveResult.error('Failed to submit leave extension request');

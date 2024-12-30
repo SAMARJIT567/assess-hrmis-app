@@ -21,7 +21,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => HomeController()..setInitialUser(initialUser)),
+        ChangeNotifierProvider(
+            create: (context) => HomeController()..setInitialUser(initialUser)),
         ChangeNotifierProvider.value(
           value: GlobalMasterDataProvider.instance,
         ),
@@ -123,7 +124,6 @@ class _HomeScreenContent extends StatelessWidget {
     );
   }
 
-
   Widget _buildHeader(BuildContext context, User user) {
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -193,7 +193,7 @@ class _HomeScreenContent extends StatelessWidget {
             title: 'Email',
             value: user.email,
           ),
-          const SizedBox(height: 16), 
+          const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -230,7 +230,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3),
+              .withValues(alpha: 0.3),
           child: ListTile(
             leading: Icon(
               Icons.event_available_outlined,
@@ -251,7 +251,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3),
+              .withValues(alpha: 0.3),
           child: ListTile(
             leading: Icon(
               Icons.location_on_outlined,
@@ -272,7 +272,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3),
+              .withValues(alpha: 0.3),
           child: ListTile(
             leading: Icon(
               Icons.access_time_outlined,

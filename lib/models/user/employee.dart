@@ -178,7 +178,9 @@ class Employee {
       dob: json['dob'] != null ? DateTime.parse(json['dob']) : null,
       placeOfBirth: json['place_of_birth'],
       maritalStatusId: json['marital_status_id'],
-      marriageDate: json['marriage_date'] != null ? DateTime.parse(json['marriage_date']) : null,
+      marriageDate: json['marriage_date'] != null
+          ? DateTime.parse(json['marriage_date'])
+          : null,
       spouseName: json['spouse_name'],
       bloodGroup: json['blood_group'],
       identificationMark: json['identification_mark'],

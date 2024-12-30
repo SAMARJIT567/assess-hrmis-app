@@ -36,12 +36,10 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (controller.currentLocation != null) {
         _mapController.move(
-          latlong.LatLng(
-            controller.currentLocation!.latitude, 
-            controller.currentLocation!.longitude
-          ), 
-          19  // Maintain the original zoom level
-        );
+            latlong.LatLng(controller.currentLocation!.latitude,
+                controller.currentLocation!.longitude),
+            19 // Maintain the original zoom level
+            );
       }
     });
 
@@ -57,8 +55,8 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
           children: [
             flutter_map.FlutterMap(
               mapController: _mapController,
-              options: flutter_map.MapOptions(
-                initialCenter: const latlong.LatLng(26.184189, 91.769204),
+              options: const flutter_map.MapOptions(
+                initialCenter: latlong.LatLng(26.184189, 91.769204),
                 initialZoom: 19,
                 minZoom: 15,
                 maxZoom: 30,
@@ -74,7 +72,7 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                                 .map((coord) =>
                                     latlong.LatLng(coord.lat, coord.lng))
                                 .toList(),
-                            color: colorScheme.primary.withOpacity(0.2),
+                            color: colorScheme.primary.withValues(alpha: 0.2),
                             borderColor: colorScheme.primary,
                             borderStrokeWidth: 2,
                           ))
@@ -92,7 +90,7 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                         height: 40,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: colorScheme.primary.withOpacity(0.2),
+                            color: colorScheme.primary.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -127,7 +125,8 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                   ),
                 ),
               ),
-            if (controller.currentZone == null && controller.noZoneRequired != "yes")
+            if (controller.currentZone == null &&
+                controller.noZoneRequired != "yes")
               Container(
                 color: Colors.black54,
                 child: Center(
@@ -139,9 +138,9 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        controller.currentLocation == null 
-                          ? 'Fetching your location...' 
-                          : 'Distance to Closest Zone: ${controller.distanceToClosestZone?.toStringAsFixed(2) ?? 'Calculating...'} km',
+                        controller.currentLocation == null
+                            ? 'Fetching your location...'
+                            : 'Distance to Closest Zone: ${controller.distanceToClosestZone?.toStringAsFixed(2) ?? 'Calculating...'} km',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               color: Colors.white,
                             ),
@@ -150,7 +149,8 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                   ),
                 ),
               ),
-            if ((controller.currentZone != null || controller.noZoneRequired == "yes") && 
+            if ((controller.currentZone != null ||
+                    controller.noZoneRequired == "yes") &&
                 controller.currentLocation != null)
               Positioned(
                 bottom: 16,
@@ -173,15 +173,16 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          controller.noZoneRequired == "yes" 
-                            ? 'Current Location: ${controller.currentLocationName ?? 'Unknown'}' 
-                            : 'Current Zone: ${controller.currentZone!.name}',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                          controller.noZoneRequired == "yes"
+                              ? 'Current Location: ${controller.currentLocationName ?? 'Unknown'}'
+                              : 'Current Zone: ${controller.currentZone!.name}',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                           textAlign: TextAlign.center,
                         ),
-                        // if (controller.noZoneRequired == "no" && 
+                        // if (controller.noZoneRequired == "no" &&
                         //     controller.distanceToClosestZone != null)
                         //   Padding(
                         //     padding: const EdgeInsets.only(top: 8.0),
@@ -194,11 +195,13 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                         const SizedBox(height: 8),
                         ElevatedButton(
                           onPressed: () async {
-                            final result = await controller.submitAttendance(context);
+                            final result =
+                                await controller.submitAttendance(context);
                             if (result.success) {
                               showCustomSnackBar(context, result.message, true);
                             } else {
-                              showCustomSnackBar(context, result.message, false);
+                              showCustomSnackBar(
+                                  context, result.message, false);
                             }
                           },
                           child: const Text('Submit Attendance'),

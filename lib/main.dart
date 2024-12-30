@@ -53,16 +53,19 @@ class MainApp extends StatelessWidget {
             title: 'GMDA HR',
             debugShowCheckedModeBanner: false,
             theme: materialTheme.light().copyWith(
-              brightness: Brightness.light,
-            ),
+                  brightness: Brightness.light,
+                ),
             darkTheme: materialTheme.dark().copyWith(
-              brightness: Brightness.dark,
-            ),
-            themeMode: settingsController.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+                  brightness: Brightness.dark,
+                ),
+            themeMode: settingsController.isDarkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
             initialRoute: AppRoutes.home,
             routes: AppRoutes.routes,
             onGenerateRoute: (settings) {
-              return FadePageRoute(page: AppRoutes.routes[settings.name]!(context));
+              return FadePageRoute(
+                  page: AppRoutes.routes[settings.name]!(context));
             },
           );
         },

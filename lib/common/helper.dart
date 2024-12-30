@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'package:geocoding/geocoding.dart' as geocoding;
 
 class Helper {
-  
   /// Requests location permission and returns the current position of the device.
   ///
   /// If permission is granted, it will return the position of the device.
@@ -180,9 +179,9 @@ class Helper {
   static String getDefaultAvatarUrl(String? name, {String? gender}) {
     final random = math.Random();
     final randomSeed = '${name ?? 'default'}_${random.nextInt(10000)}';
-    final genderQuery = gender != null 
-      ? '&sex=${gender.toLowerCase() == 'female' ? 'female' : 'male'}' 
-      : '';
+    final genderQuery = gender != null
+        ? '&sex=${gender.toLowerCase() == 'female' ? 'female' : 'male'}'
+        : '';
     return 'https://api.dicebear.com/7.x/avataaars/png?seed=${Uri.encodeComponent(randomSeed)}$genderQuery&backgroundColor=b6e3f4,c0aede,d1d4f9&radius=50';
   }
 
@@ -190,21 +189,19 @@ class Helper {
   ///
   /// Returns the most specific location name available:
   /// 1. Locality (city/town)
-  /// 2. Sublocality 
+  /// 2. Sublocality
   /// 3. Name
   /// 4. 'Unknown Location' if no name is found
   Future<String?> getLocationName(Position position) async {
     try {
-      List<geocoding.Placemark> placemarks = await geocoding.placemarkFromCoordinates(
-        position.latitude, 
-        position.longitude
-      );
+      List<geocoding.Placemark> placemarks = await geocoding
+          .placemarkFromCoordinates(position.latitude, position.longitude);
 
       // PLog.info("Fetched location name: ${placemarks ?? 'Unknown Location'}");
 
       if (placemarks.isNotEmpty) {
         geocoding.Placemark place = placemarks[0];
-        return '${place.street}, ${place.locality}, ${place.subLocality}, ${place.subAdministrativeArea} , ${place.administrativeArea}, ${place.country}' ?? 'Unknown Location';
+        return '${place.street}, ${place.locality}, ${place.subLocality}, ${place.subAdministrativeArea} , ${place.administrativeArea}, ${place.country}';
       }
       return null;
     } catch (e) {

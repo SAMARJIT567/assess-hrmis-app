@@ -41,14 +41,13 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _showDeleteAccountDialog(
-    BuildContext context, 
-    SettingsController settingsController
-  ) {
+      BuildContext context, SettingsController settingsController) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Account'),
-        content: const Text('Are you sure you want to delete your account? This action cannot be undone.'),
+        content: const Text(
+            'Are you sure you want to delete your account? This action cannot be undone.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

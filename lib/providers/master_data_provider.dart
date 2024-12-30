@@ -5,7 +5,8 @@ import 'package:gmda_hr/services/master_data_service.dart';
 // Global singleton provider for master data
 class GlobalMasterDataProvider extends ChangeNotifier {
   // Singleton instance
-  static final GlobalMasterDataProvider _instance = GlobalMasterDataProvider._internal();
+  static final GlobalMasterDataProvider _instance =
+      GlobalMasterDataProvider._internal();
   static GlobalMasterDataProvider get instance => _instance;
 
   // Private constructor
@@ -16,7 +17,7 @@ class GlobalMasterDataProvider extends ChangeNotifier {
 
   // Original MasterDataProvider implementation
   // final MasterDataService _masterDataService = MasterDataService();
-  
+
   MasterDataModel? _masterData;
   bool _isLoading = false;
   String? _error;
@@ -41,7 +42,7 @@ class GlobalMasterDataProvider extends ChangeNotifier {
       _isLoading = false;
       _error = e.toString();
     }
-    
+
     notifyListeners();
   }
 
@@ -54,15 +55,15 @@ class GlobalMasterDataProvider extends ChangeNotifier {
   }
 
   String getDesignationNameById(int designationId) {
-  try {
-    return _masterData?.designations
-            .firstWhere((desig) => desig.id == designationId)
-            .name ??
-        'N/A';
-  } catch (e) {
-    return 'N/A';
+    try {
+      return _masterData?.designations
+              .firstWhere((desig) => desig.id == designationId)
+              .name ??
+          'N/A';
+    } catch (e) {
+      return 'N/A';
+    }
   }
-}
 
   String getDepartmentSectionNameById(int departmentSectionId) {
     try {

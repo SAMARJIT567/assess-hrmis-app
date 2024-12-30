@@ -4,7 +4,6 @@ import 'package:gmda_hr/services/services.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-
 class ProfileController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.loading;
   Employee? _employee;
@@ -49,7 +48,6 @@ class ProfileController extends ChangeNotifier {
     }
     notifyListeners();
   }
-
 }
 
 class ProfileResult {

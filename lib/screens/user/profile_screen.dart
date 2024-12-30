@@ -13,7 +13,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => ProfileController()..fetchProfile()),
+        ChangeNotifierProvider(
+            create: (context) => ProfileController()..fetchProfile()),
         ChangeNotifierProvider.value(
           value: GlobalMasterDataProvider.instance,
         ),
@@ -65,7 +66,8 @@ class _ProfileScreenContent extends StatelessWidget {
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: colorScheme.onPrimaryContainer.withOpacity(0.2),
+                              color: colorScheme.onPrimaryContainer
+                                  .withValues(alpha: 0.2),
                             ),
                             child: CircleAvatar(
                               radius: 50,
@@ -75,9 +77,12 @@ class _ProfileScreenContent extends StatelessWidget {
                                 backgroundImage: NetworkImage(
                                   controller.employee?.profilePath != null
                                       ? "${dotenv.env['BASE_URL']}${dotenv.env['AUTH_APP_RESOURCE']}${controller.employee?.profilePath}"
-                                      : Helper.getDefaultAvatarUrl(controller.user?.name, gender: controller.employee?.gender),
+                                      : Helper.getDefaultAvatarUrl(
+                                          controller.user?.name,
+                                          gender: controller.employee?.gender),
                                 ),
-                                onBackgroundImageError: (exception, stackTrace) {
+                                onBackgroundImageError:
+                                    (exception, stackTrace) {
                                   // If profile image fails, it will automatically use the default avatar
                                 },
                               ),
@@ -139,7 +144,8 @@ class _ProfileScreenContent extends StatelessWidget {
                               context: context,
                               title: 'Date of Birth',
                               value: controller.employee?.dob != null
-                                  ? controller.employee!.dob!.toLocal()
+                                  ? controller.employee!.dob!
+                                      .toLocal()
                                       .toString()
                                       .split(' ')[0]
                                   : 'N/A',
@@ -195,7 +201,8 @@ class _ProfileScreenContent extends StatelessWidget {
                               context: context,
                               title: 'Department',
                               value: controller.employee?.departmentId != null
-                                  ? masterDataProvider.getDepartmentNameById(controller.employee!.departmentId!)
+                                  ? masterDataProvider.getDepartmentNameById(
+                                      controller.employee!.departmentId!)
                                   : 'N/A',
                               icon: Icons.account_tree_outlined,
                             ),
@@ -204,7 +211,8 @@ class _ProfileScreenContent extends StatelessWidget {
                               context: context,
                               title: 'Designation',
                               value: controller.employee?.designationId != null
-                                  ? masterDataProvider.getDesignationNameById(controller.employee!.designationId!)
+                                  ? masterDataProvider.getDesignationNameById(
+                                      controller.employee!.designationId!)
                                   : 'N/A',
                               icon: Icons.badge_outlined,
                             ),
@@ -266,7 +274,7 @@ class _ProfileScreenContent extends StatelessWidget {
     bool isMultiLine = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(

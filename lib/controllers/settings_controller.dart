@@ -41,14 +41,14 @@ class SettingsController extends ChangeNotifier {
     try {
       // TODO: Implement actual account deletion logic
       // This might involve calling an API, clearing user data, etc.
-      
+
       // Mark account for deletion
       await _settingsManager.setAccountDeletionPreference(true);
-      
+
       // Optional: Additional cleanup or navigation logic
     } catch (e) {
       // Handle deletion errors
-      
+
       // Optionally show an error dialog
     }
   }

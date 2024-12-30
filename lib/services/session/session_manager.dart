@@ -124,7 +124,7 @@ class SessionManagerServcie {
     await saveUserFullName(user.name);
     await saveUserEmail(user.email);
     await saveUserEmpCode(user.empCode);
-    
+
     // Save new fields if they are not null
     if (user.shiftId != null) {
       await saveUserShiftId(user.shiftId.toString());
@@ -133,7 +133,8 @@ class SessionManagerServcie {
       await saveUserRoster(user.roster.toString());
     }
     if (user.lastRosterResetDt != null) {
-      await saveUserLastRosterResetDt(user.lastRosterResetDt!.toIso8601String());
+      await saveUserLastRosterResetDt(
+          user.lastRosterResetDt!.toIso8601String());
     }
   }
 }
