@@ -190,7 +190,7 @@ class _LeaveScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withValues(alpha: 0.3),
+              .withOpacity(0.3),
           margin: const EdgeInsets.only(bottom: 16.0),
           child: InkWell(
             onTap: () => _showLeaveDetailsDialog(context, leave, controller),
@@ -219,7 +219,7 @@ class _LeaveScreenContent extends StatelessWidget {
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: _getStatusColor(context, leave.status)
-                              .withValues(alpha: 0.1),
+                              .withOpacity(0.1),// withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: _getStatusColor(context, leave.status),
@@ -274,7 +274,7 @@ class _LeaveScreenContent extends StatelessWidget {
       case 'submitted':
         return Theme.of(context).colorScheme.secondary;
       case 'cancelled':
-        return Theme.of(context).colorScheme.error.withValues(alpha: 0.7);
+        return Theme.of(context).colorScheme.error.withOpacity(0.7); // withValues(alpha: 0.7);
       default:
         return Theme.of(context).colorScheme.primary;
     }

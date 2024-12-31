@@ -67,7 +67,7 @@ class _ProfileScreenContent extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: colorScheme.onPrimaryContainer
-                                  .withValues(alpha: 0.2),
+                                  .withOpacity(0.2),
                             ),
                             child: CircleAvatar(
                               radius: 50,

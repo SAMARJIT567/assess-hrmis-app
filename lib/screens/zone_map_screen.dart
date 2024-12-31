@@ -72,7 +72,7 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                                 .map((coord) =>
                                     latlong.LatLng(coord.lat, coord.lng))
                                 .toList(),
-                            color: colorScheme.primary.withValues(alpha: 0.2),
+                            color: colorScheme.primary.withOpacity(0.2), // withValues(alpha: 0.2),
                             borderColor: colorScheme.primary,
                             borderStrokeWidth: 2,
                           ))
@@ -90,7 +90,7 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                         height: 40,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: colorScheme.primary.withValues(alpha: 0.2),
+                            color: colorScheme.primary.withOpacity(0.2),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(

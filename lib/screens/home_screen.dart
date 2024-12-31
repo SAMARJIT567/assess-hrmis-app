@@ -230,7 +230,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withValues(alpha: 0.3),
+              .withOpacity(0.3), // withValues(alpha: 0.3),
           child: ListTile(
             leading: Icon(
               Icons.event_available_outlined,
@@ -251,7 +251,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withValues(alpha: 0.3),
+              .withOpacity(0.3), // withValues(alpha: 0.3),
           child: ListTile(
             leading: Icon(
               Icons.location_on_outlined,
@@ -272,7 +272,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withValues(alpha: 0.3),
+              .withOpacity(0.3), // withValues(alpha: 0.3),
           child: ListTile(
             leading: Icon(
               Icons.access_time_outlined,
