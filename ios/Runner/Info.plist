@@ -45,6 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We require access to the photo library to allow users to upload images for their profiles and attendance purposes.</string>
 	<key>NSCameraUsageDescription</key>
     <string>This app needs access to the camera to take attendance selfies.</string>
 	<key>NSMicrophoneUsageDescription</key>
