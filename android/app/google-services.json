@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "97846165588",
+    "project_id": "gmdahrms",
+    "storage_bucket": "gmdahrms.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97846165588:android:fbe80a640cd16c395c2dc1",
+        "android_client_info": {
+          "package_name": "com.web"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHR9OsErozkbQsd0tDtlNrDQQVnqIQ3D0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
