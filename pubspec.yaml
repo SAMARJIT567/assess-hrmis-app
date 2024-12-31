@@ -1,7 +1,7 @@
 name: gmda_hr
 description: "A new Flutter project."
 publish_to: "none"
-version: 0.1.0
+version: 0.2.0
 
 environment:
   sdk: ^3.5.2
@@ -54,6 +54,7 @@ flutter:
     - assets/
     - assets/lottie/
     - .env
+    - assets/.env
 
 flutter_launcher_icons:
   android: "launcher_icon"
