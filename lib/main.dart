@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'firebase_options.dart';
 import 'services/services.dart';
 import 'routes/routes.dart';
@@ -20,12 +21,15 @@ Future<void> main() async {
   );
 
 
-  // Initialize Crashlytics
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
 
-  // Optional: Enable crash reporting
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+  if(!kIsWeb) {
+  
+    // Initialize Crashlytics
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
 
+    // Optional: Enable crash reporting
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+  }
   // Request necessary permissions
   await _requestPermissions();
 
