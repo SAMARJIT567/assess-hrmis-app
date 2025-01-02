@@ -1,3 +1,4 @@
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -70,6 +71,9 @@ class LoginController extends ChangeNotifier {
       }
     } on DioException catch (error) {
       String errorMessage = 'An error occurred';
+
+      // report to firebase
+      FirebaseCrashlytics.instance.recordError(error, StackTrace.current , reason: 'Login Error');
 
       switch (error.type) {
         case DioExceptionType.connectionError:
