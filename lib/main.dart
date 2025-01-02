@@ -15,12 +15,10 @@ Future<void> main() async {
   await dotenv.load(fileName: ".env");
   ApiBaseHelper.setupDio();
 
-  // Request necessary permissions
-  await _requestPermissions();
-
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
 
   // Initialize Crashlytics
   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
@@ -28,14 +26,17 @@ Future<void> main() async {
   // Optional: Enable crash reporting
   await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
 
+  // Request necessary permissions
+  await _requestPermissions();
+
   runApp(const MainApp());
 }
 
 /// Request location and camera permissions
 Future<void> _requestPermissions() async {
 
-  FirebaseCrashlytics.instance.crash();
-  throw Exception();
+  // FirebaseCrashlytics.instance.crash();
+  // throw Exception();
   // Request location permissions
   final locationStatus = await Permission.location.request();
   if (locationStatus != PermissionStatus.granted) {
