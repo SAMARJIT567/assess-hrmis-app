@@ -13,6 +13,7 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
@@ -192,7 +193,13 @@ class ZoneController extends ChangeNotifier {
           // Check if the user's bssid matches the zone's bssid
 
           final info = NetworkInfo();
-          String? bssid = await info.getWifiBSSID() ?? '';
+          String? bssid =  '';
+
+          if(kIsWeb) {
+            bssid = '';
+          } else {
+            bssid = await info.getWifiBSSID() ?? '';
+          }
 
           PLog.info("user ssid $bssid zone bssid: ${zone.bssid}");
 
@@ -300,7 +307,14 @@ class ZoneController extends ChangeNotifier {
     // need to check wifi also
 
     final info = NetworkInfo();
-    String? bssid = await info.getWifiBSSID() ?? '';
+    
+    String? bssid =  '';
+
+          if(kIsWeb) {
+            bssid = '';
+          } else {
+            bssid = await info.getWifiBSSID() ?? '';
+          }
 
     PLog.info("user ssid $bssid zone bssid: ${_currentZone?.bssid}");
     if (_currentZone?.wifiCheck == "Yes" && bssid != _currentZone?.bssid) {
@@ -344,8 +358,18 @@ class ZoneController extends ChangeNotifier {
 
             // Get Wi-Fi information
             final info = NetworkInfo();
-            String? ssid = await info.getWifiName() ?? '';
-            String? bssid = await info.getWifiBSSID() ?? '';
+            String? ssid = "";
+         
+
+            String? bssid =  '';
+
+          if(kIsWeb) {
+            bssid = '';
+            ssid = '';
+          } else {
+            bssid = await info.getWifiBSSID() ?? '';
+            await info.getWifiName() ?? '';
+          }
 
             // Compress the image
             final compressedImagePath = await _compressImage(imagePath);
