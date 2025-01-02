@@ -8,6 +8,7 @@ import 'services/services.dart';
 import 'routes/routes.dart';
 import 'controllers/controllers.dart';
 import 'ui/ui.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,11 +22,20 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Initialize Crashlytics
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+
+  // Optional: Enable crash reporting
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+
   runApp(const MainApp());
 }
 
 /// Request location and camera permissions
 Future<void> _requestPermissions() async {
+
+  FirebaseCrashlytics.instance.crash();
+  throw Exception();
   // Request location permissions
   final locationStatus = await Permission.location.request();
   if (locationStatus != PermissionStatus.granted) {
