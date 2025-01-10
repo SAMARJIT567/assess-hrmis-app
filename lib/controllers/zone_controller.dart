@@ -303,18 +303,97 @@ class ZoneController extends ChangeNotifier {
   /// The function returns the result of the server request. If the request
   /// is successful, it returns [AttendanceResult.success]. Otherwise, it
   /// returns [AttendanceResult.error] with an appropriate error message.
-  Future<AttendanceResult> submitAttendance(BuildContext context) async {
-    // need to check wifi also
+  // Future<AttendanceResult> submitAttendance(BuildContext context) async {
+  //   // need to check wifi also
 
+  //   final info = NetworkInfo();
+    
+  //   String? bssid =  '';
+
+  //         if(kIsWeb) {
+  //           bssid = '';
+  //         } else {
+  //           bssid = await info.getWifiBSSID() ?? '';
+  //         }
+
+  //   PLog.info("user ssid $bssid zone bssid: ${_currentZone?.bssid}");
+  //   if (_currentZone?.wifiCheck == "Yes" && bssid != _currentZone?.bssid) {
+  //     // Show a popup if the bssid does not match
+  //     _showWifiPopup(context);
+  //     return AttendanceResult.error('Not connected to Office Wi-Fi');
+  //   }
+
+  //   if (_noZoneRequired == "no") {
+  //     if (_currentZone == null || _currentLocation == null) {
+  //       return AttendanceResult.error(
+  //           'Current zone or location is not available.');
+  //     }
+  //   }
+
+  //   // Check camera permission
+  //   var cameraStatus = await Permission.camera.request();
+  //   if (cameraStatus.isDenied) {
+  //     return AttendanceResult.error('Camera permission denied');
+  //   }
+
+  //   // Initialize the camera
+  //   final cameras = await availableCameras();
+  //   if (cameras.isEmpty) {
+  //     return AttendanceResult.error('No cameras available');
+  //   }
+  //   final firstCamera = cameras.firstWhere(
+  //     (camera) => camera.lensDirection == CameraLensDirection.front,
+  //     orElse: () => cameras.first,
+  //   );
+
+  //   // Navigate to the camera preview screen and wait for the result
+  //   final result = await Navigator.push<AttendanceResult>(
+  //     context,
+  //     MaterialPageRoute(
+  //       builder: (context) => CameraPreviewScreen(
+  //         camera: firstCamera,
+  //         onImageCaptured: (imagePath) async {
+  //           // Get IMEI number
+  //           String? imei = await _getImei();
+
+  //           // Get Wi-Fi information
+  //           final info = NetworkInfo();
+  //           String? ssid = "";
+         
+
+  //           String? bssid =  '';
+
+  //         if(kIsWeb) {
+  //           bssid = '';
+  //           ssid = '';
+  //         } else {
+  //           bssid = await info.getWifiBSSID() ?? '';
+  //           await info.getWifiName() ?? '';
+  //         }
+
+  //           // Compress the image
+  //           final compressedImagePath = await _compressImage(imagePath);
+
+  //           // Send the data and return the result
+  //           return await _sendAttendanceData(compressedImagePath,
+  //               _currentLocation!, imei, ssid, bssid, _currentZone?.id ?? 0);
+  //         },
+  //       ),
+  //     ),
+  //   );
+
+  //   // Check the result after returning from the camera screen
+  //   return result ?? AttendanceResult.error('Image capture not successful');
+  // }
+
+      Future<AttendanceResult> submitAttendance(BuildContext context) async {
+    // need to check wifi also
     final info = NetworkInfo();
     
-    String? bssid =  '';
-
-          if(kIsWeb) {
-            bssid = '';
-          } else {
-            bssid = await info.getWifiBSSID() ?? '';
-          }
+    String? bssid = '';
+    if (!kIsWeb) {
+      bssid = await info.getWifiBSSID() ?? '';
+    }
 
     PLog.info("user ssid $bssid zone bssid: ${_currentZone?.bssid}");
     if (_currentZone?.wifiCheck == "Yes" && bssid != _currentZone?.bssid) {
@@ -328,6 +407,18 @@ class ZoneController extends ChangeNotifier {
         return AttendanceResult.error(
             'Current zone or location is not available.');
       }
+    }
+
+    // Web platform: submit attendance without image
+    if (kIsWeb) {
+      return await _sendAttendanceData(
+        '', // Empty image path for web
+        _currentLocation!,
+        '', // Empty IMEI for web
+        '', // Empty SSID
+        '', // Empty BSSID
+        _currentZone?.id ?? 0
+      );
     }
 
     // Check camera permission
@@ -359,17 +450,7 @@ class ZoneController extends ChangeNotifier {
             // Get Wi-Fi information
             final info = NetworkInfo();
             String? ssid = "";
-         
-
-            String? bssid =  '';
-
-          if(kIsWeb) {
-            bssid = '';
-            ssid = '';
-          } else {
-            bssid = await info.getWifiBSSID() ?? '';
-            await info.getWifiName() ?? '';
-          }
+            String? bssid = await info.getWifiBSSID() ?? '';
 
             // Compress the image
             final compressedImagePath = await _compressImage(imagePath);
@@ -424,6 +505,11 @@ class ZoneController extends ChangeNotifier {
   /// On Android, it fetches the device ID, and on iOS, it fetches the identifierForVendor.
   /// Returns an empty string if the identifier is not available.
   Future<String?> _getImei() async {
+
+    if (kIsWeb) {
+      return '';
+    }
+
     final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
     String? imei;
     if (Platform.isAndroid) {
@@ -449,6 +535,56 @@ class ZoneController extends ChangeNotifier {
   ///   An [AttendanceResult] indicating the result of the request.
   ///   If the request is successful, [AttendanceResult.success] is returned.
   ///   Otherwise, [AttendanceResult.error] is returned with an appropriate error message.
+  // Future<AttendanceResult> _sendAttendanceData(
+  //     String imagePath,
+  //     Position location,
+  //     String? imei,
+  //     String ssid,
+  //     String bssid,
+  //     int zoneId) async {
+  //   try {
+  //     final formData = FormData.fromMap({
+  //       'image': await MultipartFile.fromFile(imagePath),
+  //       'latitude': location.latitude,
+  //       'longitude': location.longitude,
+  //       'imei': imei,
+  //       'ssid': ssid,
+  //       'bssid': bssid,
+  //       'zone_id': zoneId,
+  //       'timestamp': DateTime.now().toIso8601String(),
+  //     });
+
+  //     final response = await ApiBaseHelper.postMultipart(
+  //       '${dotenv.env['LEAVE_APP']}${dotenv.env['SUBMIT_ATTENDANCE']}',
+  //       formData,
+  //     );
+
+  //     if (response.statusCode == 200) {
+  //       return AttendanceResult.success();
+  //     } else {
+  //       return AttendanceResult.error(
+  //           'Failed to submit attendance: ${response.data}');
+  //     }
+  //   } on DioException catch (error) {
+  //     String errorMessage = 'Error sending attendance data';
+  //     switch (error.type) {
+  //       case DioExceptionType.connectionError:
+  //         errorMessage =
+  //             'Connection error. Please check your internet connection.';
+  //         break;
+  //       case DioExceptionType.badResponse:
+  //         errorMessage = 'Received invalid response from the server.';
+  //         break;
+  //       default:
+  //         errorMessage = 'An unexpected error occurred';
+  //     }
+  //     return AttendanceResult.error(errorMessage);
+  //   } catch (e) {
+  //     PLog.error(e.toString());
+  //     return AttendanceResult.error('Something went wrong!');
+  //   }
+  // }
+
   Future<AttendanceResult> _sendAttendanceData(
       String imagePath,
       Position location,
@@ -457,16 +593,33 @@ class ZoneController extends ChangeNotifier {
       String bssid,
       int zoneId) async {
     try {
-      final formData = FormData.fromMap({
-        'image': await MultipartFile.fromFile(imagePath),
-        'latitude': location.latitude,
-        'longitude': location.longitude,
-        'imei': imei,
-        'ssid': ssid,
-        'bssid': bssid,
-        'zone_id': zoneId,
-        'timestamp': DateTime.now().toIso8601String(),
-      });
+      FormData formData;
+
+      // Different handling for web and mobile platforms
+      if (kIsWeb) {
+        // For web, create FormData without file
+        formData = FormData.fromMap({
+          'latitude': location.latitude,
+          'longitude': location.longitude,
+          'imei': imei ?? '',
+          'ssid': ssid,
+          'bssid': bssid,
+          'zone_id': zoneId,
+          'timestamp': DateTime.now().toIso8601String(),
+        });
+      } else {
+        // For mobile, include the image file
+        formData = FormData.fromMap({
+          'image': await MultipartFile.fromFile(imagePath),
+          'latitude': location.latitude,
+          'longitude': location.longitude,
+          'imei': imei,
+          'ssid': ssid,
+          'bssid': bssid,
+          'zone_id': zoneId,
+          'timestamp': DateTime.now().toIso8601String(),
+        });
+      }
 
       final response = await ApiBaseHelper.postMultipart(
         '${dotenv.env['LEAVE_APP']}${dotenv.env['SUBMIT_ATTENDANCE']}',
@@ -494,10 +647,10 @@ class ZoneController extends ChangeNotifier {
       }
       return AttendanceResult.error(errorMessage);
     } catch (e) {
+      PLog.error(e.toString());
       return AttendanceResult.error('Something went wrong!');
     }
   }
-
   /// Calculates the distance to the closest zone
   double? _calculateDistanceToClosestZone() {
     if (_currentLocation == null || _zones.isEmpty) return null;
