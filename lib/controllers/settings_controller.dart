@@ -36,28 +36,6 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Delete Account
-  Future<void> deleteAccount() async {
-    try {
-      // TODO: Implement actual account deletion logic
-      // This might involve calling an API, clearing user data, etc.
-
-      // Mark account for deletion
-      await _settingsManager.setAccountDeletionPreference(true);
-
-      // Optional: Additional cleanup or navigation logic
-    } catch (e) {
-      // Handle deletion errors
-
-      // Optionally show an error dialog
-    }
-  }
-
-  // Check Account Deletion Status
-  Future<bool> isAccountMarkedForDeletion() async {
-    return await _settingsManager.getAccountDeletionPreference();
-  }
-
   // Theme Definitions
   static final ThemeData _lightTheme = ThemeData(
     brightness: Brightness.light,

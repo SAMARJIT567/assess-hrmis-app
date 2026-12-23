@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:gmda_hr/services/services.dart';
@@ -7,17 +8,19 @@ class ApiBaseHelper {
   static final Dio _dio = Dio();
 
   static final PrettyDioLogger _prettyDioLogger = PrettyDioLogger(
-    requestHeader: true,
-    requestBody: true,
-    responseBody: true,
-    responseHeader: true,
+    requestHeader: false,
+    requestBody: false,
+    responseBody: false,
+    responseHeader: false,
     error: true,
     compact: true,
     maxWidth: 90,
   );
 
   static void setupDio() async {
-    _dio.interceptors.add(_prettyDioLogger);
+    if (kDebugMode) {
+      _dio.interceptors.add(_prettyDioLogger);
+    }
   }
 
   static final String baseUrl = dotenv.env['BASE_URL']!;
@@ -62,6 +65,7 @@ class ApiBaseHelper {
           throw DioException(
             type: DioExceptionType.badResponse,
             requestOptions: RequestOptions(path: endpoint),
+            response: error.response,
             error: error.toString(),
           );
 
@@ -105,6 +109,7 @@ class ApiBaseHelper {
           throw DioException(
             type: DioExceptionType.badResponse,
             requestOptions: RequestOptions(path: endpoint),
+            response: error.response,
             error: error.toString(),
           );
 
@@ -229,6 +234,7 @@ static Future<Response> postMultipart(
           throw DioException(
             type: DioExceptionType.badResponse,
             requestOptions: RequestOptions(path: endpoint),
+            response: error.response,
             error: error.toString(),
           );
 

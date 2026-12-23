@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -30,30 +29,8 @@ Future<void> main() async {
     // Optional: Enable crash reporting
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
   }
-  // Request necessary permissions
-  await _requestPermissions();
 
   runApp(const MainApp());
-}
-
-/// Request location and camera permissions
-Future<void> _requestPermissions() async {
-
-  // FirebaseCrashlytics.instance.crash();
-  // throw Exception();
-  // Request location permissions
-  final locationStatus = await Permission.location.request();
-  if (locationStatus != PermissionStatus.granted) {
-    // Handle permission denied
-    debugPrint('Location permission denied');
-  }
-
-  // Request camera permissions
-  final cameraStatus = await Permission.camera.request();
-  if (cameraStatus != PermissionStatus.granted) {
-    // Handle permission denied
-    debugPrint('Camera permission denied');
-  }
 }
 
 class MainApp extends StatelessWidget {

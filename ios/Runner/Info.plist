@@ -36,14 +36,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs access to the camera to take attendance selfies.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app needs access to location when in background to track your presence in office zones.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This app needs access to location when in background to track your presence in office zones.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open to track your presence in office zones.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>This app needs access to the microphone to take attendance.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We require access to the photo library to allow users to upload images for their profiles and attendance purposes.</string>
 	<key>UIApplicationSceneManifest</key>

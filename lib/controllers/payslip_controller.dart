@@ -31,22 +31,10 @@ class PayslipController extends ChangeNotifier {
     final url =
         '${dotenv.env['FINANCE_APP']}${dotenv.env['PAYSLIP']}?month=$month&year=$year';
 
-    debugPrint('PAYSLIP API URL: $url');
-
     final response = await ApiBaseHelper.get(url);
-
-    debugPrint('PAYSLIP STATUS CODE: ${response.statusCode}');
-    debugPrint('PAYSLIP RESPONSE DATA: ${response.data}');
 
     if (response.statusCode == 200) {
       final data = response.data;
-
-      debugPrint('PAYSLIP STATUS: ${data['status_code']}');
-      debugPrint('SALARY: ${data['salary']}');
-      debugPrint('SALARY BLOCK: ${data['salary_block']}');
-      debugPrint('EMP DETAILS: ${data['emp_details']}');
-      debugPrint('CLAIMS: ${data['claims']}');
-      debugPrint('DEDUCTIONS: ${data['deductions']}');
 
       // if (data['status_code'] == 1) {
       //   // _salary = data['salary'];
@@ -107,13 +95,18 @@ class PayslipController extends ChangeNotifier {
       _apiStatus = ApiCallStatus.error;
     }
   } on DioException catch (error) {
-    debugPrint('PAYSLIP API ERROR: ${error.message}');
-    debugPrint('PAYSLIP ERROR RESPONSE: ${error.response?.data}');
+    if (kDebugMode) {
+      debugPrint('PAYSLIP API ERROR: ${error.type}');
+    }
 
     _clearPayslip();
 
     if (error.type == DioExceptionType.connectionError) {
       _apiStatus = ApiCallStatus.networkError;
+    } else if (error.response?.statusCode == 404 ||
+        (error.response?.data is Map &&
+            error.response?.data['status_code'] == 0)) {
+      _apiStatus = ApiCallStatus.empty;
     } else {
       _apiStatus = ApiCallStatus.error;
     }
