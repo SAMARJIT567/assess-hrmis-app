@@ -64,6 +64,14 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
               children: [
                 flutter_map.TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.asseb.hrms'
+                ),
+                const flutter_map.RichAttributionWidget(
+                  attributions: [
+                    flutter_map.TextSourceAttribution(
+                      'OpenStreetMap contributors',
+                    ),
+                  ],
                 ),
                 flutter_map.PolygonLayer(
                   polygons: controller.zones
@@ -197,12 +205,17 @@ class _ZoneMapScreenContentState extends State<_ZoneMapScreenContent> {
                           onPressed: () async {
                             final result =
                                 await controller.submitAttendance(context);
+                            // if (result.success) {
+                            //   showCustomSnackBar(context, result.message, true);
+                            // } else {
+                            //   showCustomSnackBar(
+                            //       context, result.message, false);
+                            // }
                             if (result.success) {
-                              showCustomSnackBar(context, result.message, true);
-                            } else {
-                              showCustomSnackBar(
-                                  context, result.message, false);
-                            }
+                                  showCustomSnackBar(context, result.message, true);
+                                } else {
+                                  showCustomSnackBar(context, result.message, false);
+                                }
                           },
                           child: const Text('Submit Attendance'),
                         ),

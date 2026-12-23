@@ -6,3 +6,4 @@ export 'user/login_screen.dart';
 export 'user/profile_screen.dart';
 export 'zone_map_screen.dart';
 export 'settings_screen.dart';
+export 'finance/payslip_screen.dart';

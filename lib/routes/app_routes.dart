@@ -7,6 +7,7 @@ class AppRoutes {
   static const String leave = "/leave";
   static const String zoneMap = "/zone-map";
   static const String attendance = "/attendance";
+  static const String payslip = "/payslip";
   static const String profile = "/profile";
   static const String settings = "/settings";
 
@@ -16,6 +17,7 @@ class AppRoutes {
     leave: (context) => const LeaveScreen(),
     zoneMap: (context) => const ZoneMapScreen(),
     attendance: (context) => const AttendanceScreen(),
+    payslip: (context) => const PayslipScreen(),
     profile: (context) => const ProfileScreen(),
     settings: (context) => const SettingsScreen(),
   };

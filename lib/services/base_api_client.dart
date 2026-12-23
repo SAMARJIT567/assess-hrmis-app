@@ -124,54 +124,83 @@ class ApiBaseHelper {
     }
   }
 
-  static Future<Response> postMultipart(
-    String endpoint,
-    FormData formData,
-  ) async {
-    try {
-      final response = await _dio.post(
-        "$baseUrl$endpoint",
-        data: formData,
-        options: Options(headers: {
+  // static Future<Response> postMultipart(
+  //   String endpoint,
+  //   FormData formData,
+  // ) async {
+  //   try {
+  //     final response = await _dio.post(
+  //       "$baseUrl$endpoint",
+  //       data: formData,
+  //       options: Options(headers: {
+  //         ...await getHeaders(),
+  //         // Set the content type for multipart requests
+  //         "Content-Type": "multipart/form-data",
+  //       }),
+  //     );
+  //     return response;
+  //   } on DioException catch (error) {
+  //     // dio error (api reach the server but not performed successfully
+
+  //     switch (error.type) {
+  //       case DioExceptionType.connectionError:
+  //         throw DioException(
+  //           type: DioExceptionType.connectionError,
+  //           requestOptions: RequestOptions(path: endpoint),
+  //           error: error.toString(),
+  //         );
+
+  //       case DioExceptionType.badResponse:
+  //         throw DioException(
+  //           type: DioExceptionType.badResponse,
+  //           requestOptions: RequestOptions(path: endpoint),
+  //           error: error.toString(),
+  //         );
+
+  //       case DioExceptionType.connectionTimeout:
+  //         throw DioException(
+  //           type: DioExceptionType.connectionTimeout,
+  //           requestOptions: RequestOptions(path: endpoint),
+  //           error: error.toString(),
+  //         );
+
+  //       default:
+  //         throw DioException(
+  //           requestOptions: RequestOptions(path: endpoint),
+  //           error: error.toString(),
+  //         );
+  //     }
+  //   }
+  // }
+
+static Future<Response> postMultipart(
+  String endpoint,
+  FormData formData,
+) async {
+  try {
+    final response = await _dio.post(
+      "$baseUrl$endpoint",
+      data: formData,
+      options: Options(
+        headers: {
           ...await getHeaders(),
-          // Set the content type for multipart requests
           "Content-Type": "multipart/form-data",
-        }),
-      );
-      return response;
-    } on DioException catch (error) {
-      // dio error (api reach the server but not performed successfully
+        },
+      ),
+    );
 
-      switch (error.type) {
-        case DioExceptionType.connectionError:
-          throw DioException(
-            type: DioExceptionType.connectionError,
-            requestOptions: RequestOptions(path: endpoint),
-            error: error.toString(),
-          );
+    return response;
+  } on DioException {
+    // IMPORTANT:
+    // Re-throw the original DioException.
+    // This preserves:
+    // error.response
+    // error.response?.statusCode
+    // error.response?.data
 
-        case DioExceptionType.badResponse:
-          throw DioException(
-            type: DioExceptionType.badResponse,
-            requestOptions: RequestOptions(path: endpoint),
-            error: error.toString(),
-          );
-
-        case DioExceptionType.connectionTimeout:
-          throw DioException(
-            type: DioExceptionType.connectionTimeout,
-            requestOptions: RequestOptions(path: endpoint),
-            error: error.toString(),
-          );
-
-        default:
-          throw DioException(
-            requestOptions: RequestOptions(path: endpoint),
-            error: error.toString(),
-          );
-      }
-    }
+    rethrow;
   }
+}
 
   static Future<void> download(
     String endpoint,

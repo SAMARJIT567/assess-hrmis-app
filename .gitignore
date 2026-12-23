@@ -50,3 +50,5 @@ app.*.map.json
 *.jks
 key/
 android/key.properties
+android/app/.cxx/
+temp_check/

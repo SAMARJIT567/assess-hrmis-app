@@ -10,6 +10,9 @@ class LeaveController extends ChangeNotifier {
   List<Leave> _leaves = [];
   List<LeaveType> _leaveTypes = [];
   List<LeaveAvailability> _leaveAvailability = [];
+  final bool _canTakeHalfLeave = false;  // default
+  bool get canTakeHalfLeave => _canTakeHalfLeave;
+
 
   ApiCallStatus get apiStatus => _apiStatus;
   List<Leave> get leaves => _leaves;

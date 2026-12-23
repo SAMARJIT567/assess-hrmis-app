@@ -1,3 +1,4 @@
+import 'leave_type.dart';
 class LeaveAvailability {
   final int id;
   final int empId;
@@ -9,6 +10,8 @@ class LeaveAvailability {
   final DateTime lastCreditedOn;
   final DateTime? lastUsedOn;
   final String calendarYear;
+  final LeaveType? leaveType;
+  final String leaveTypeName;
 
   LeaveAvailability({
     required this.id,
@@ -21,6 +24,8 @@ class LeaveAvailability {
     required this.lastCreditedOn,
     required this.lastUsedOn,
     required this.calendarYear,
+    this.leaveType,
+    required this.leaveTypeName,
   });
 
   factory LeaveAvailability.fromJson(Map<String, dynamic> json) {
@@ -37,6 +42,11 @@ class LeaveAvailability {
           ? DateTime.parse(json['last_used_on'])
           : null,
       calendarYear: json['calander_year'],
+
+      leaveType: json['leave_type'] != null
+          ? LeaveType.fromJson(json['leave_type'])
+          : null,
+     leaveTypeName: json['leave_type_name'],     
     );
   }
 }

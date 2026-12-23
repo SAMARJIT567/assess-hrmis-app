@@ -5,6 +5,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
+import 'package:gmda_hr/services/device_service.dart';
+import 'package:flutter/foundation.dart';
 
 class LoginController extends ChangeNotifier {
   ApiCallStatus _apiStatus = ApiCallStatus.success;
@@ -16,6 +18,7 @@ class LoginController extends ChangeNotifier {
 
   ApiCallStatus get apiStatus => _apiStatus;
   bool get obscurePassword => _obscurePassword;
+  
 
   void togglePasswordVisibility() {
     _obscurePassword = !_obscurePassword;
@@ -46,14 +49,20 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      //final String deviceId = await DeviceService.getDeviceId();
+      final String? deviceId = kIsWeb
+                    ? null
+                    : await DeviceService.getDeviceId();
       final response = await ApiBaseHelper.post(
-        '${dotenv.env['AUTH_APP']}${dotenv.env['LOGIN']}',
-        FormData.fromMap({
-          'email': _email,
-          'password': _password,
-        }),
-      );
-
+                        '${dotenv.env['AUTH_APP']}${dotenv.env['LOGIN']}',
+                        FormData.fromMap({
+                          'email': _email,
+                          'password': _password,
+                          'device_id': deviceId,
+                          'is_web': kIsWeb ? 1 : 0,
+                        }),
+                      );
+ 
       if (response.statusCode == 200) {
         final token = response.data['token'];
         final user = User.fromJson(response.data['user']);
@@ -82,7 +91,7 @@ class LoginController extends ChangeNotifier {
           break;
         case DioExceptionType.badResponse:
           _apiStatus = ApiCallStatus.empty;
-          errorMessage = "Invalid Credentials";
+          errorMessage = "Invalid Credentials / Device not Registered";
           break;
         case DioExceptionType.connectionTimeout:
           _apiStatus = ApiCallStatus.networkError;

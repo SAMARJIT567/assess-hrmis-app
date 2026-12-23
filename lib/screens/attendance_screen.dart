@@ -49,16 +49,45 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _buildLegendItem(Colors.green, 'Present'),
-                  _buildLegendItem(Colors.red, 'Absent'),
-                  _buildLegendItem(Colors.blue, 'Leave'),
-                  _buildLegendItem(Colors.purple, 'Weekend'),
-                  _buildLegendItem(Colors.orange, 'Holiday'),
-                ],
-              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              //   children: [
+              //     _buildLegendItem(Colors.green, 'Present'),
+              //     _buildLegendItem(Colors.red, 'Absent'),
+              //     _buildLegendItem(Colors.blue, 'Leave'),
+              //     _buildLegendItem(Colors.purple, 'Weekend'),
+              //     _buildLegendItem(Colors.orange, 'Holiday'),
+              //     _buildPresentHolidayLegend(),
+              //   ],
+              // ),
+              Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    _buildLegendItem(
+                      Colors.green,
+                      'Present',
+                    ),
+                    _buildLegendItem(
+                      Colors.red,
+                      'Absent',
+                    ),
+                    _buildLegendItem(
+                      Colors.blue,
+                      'Leave',
+                    ),
+                    _buildLegendItem(
+                      Colors.purple,
+                      'Weekend',
+                    ),
+                    _buildLegendItem(
+                      Colors.orange,
+                      'Holiday',
+                    ),
+                    _buildPresentHolidayLegend(),
+                  ],
+                ),
               const SizedBox(height: 8.0),
 
               // Dropdowns for month and year selection
@@ -112,7 +141,7 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
               const SizedBox(height: 8.0),
 
               SizedBox(
-                height: 400,
+                height: 440,
                 child: TableCalendar(
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month'
@@ -179,18 +208,223 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                     outsideDaysVisible: false,
                   ),
                   calendarBuilders: CalendarBuilders(
+
+                    // ==========================================================
+                    // TODAY BUILDER
+                    // ==========================================================
+                    todayBuilder: (context, date, focusedDay) {
+
+                      // Find attendance record for today
+                      Attendance? attendance;
+
+                      try {
+                        attendance = controller.attendanceList.firstWhere(
+                          (att) =>
+                              att.punchDate ==
+                              date.toIso8601String().split('T')[0],
+                        );
+                      } catch (e) {
+                        attendance = null;
+                      }
+
+                      // ----------------------------------------------------------
+                      // If API has NO attendance for today
+                      // use the normal "today" decoration
+                      // ----------------------------------------------------------
+                      // if (attendance == null) {
+                      //   return Container(
+                      //     margin: const EdgeInsets.all(4.0),
+                      //     decoration: const BoxDecoration(
+                      //       color: Colors.blueGrey,
+                      //       shape: BoxShape.circle,
+                      //       border: Border.fromBorderSide(
+                      //         BorderSide(
+                      //           color: Colors.deepOrange,
+                      //           width: 2.0,
+                      //         ),
+                      //       ),
+                      //     ),
+                      //     alignment: Alignment.center,
+                      //     child: Text(
+                      //       date.day.toString(),
+                      //       style: const TextStyle(
+                      //         color: Colors.white,
+                      //       ),
+                      //     ),
+                      //   );
+                      // }
+
+                      if (attendance == null) {
+                        return Tooltip(
+                          message: 'No attendance record available',
+                          child: Container(
+                            margin: const EdgeInsets.all(4.0),
+                            decoration: const BoxDecoration(
+                              color: Colors.blueGrey,
+                              shape: BoxShape.circle,
+                              border: Border.fromBorderSide(
+                                BorderSide(
+                                  color: Colors.deepOrange,
+                                  width: 2.0,
+                                ),
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              date.day.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        );
+                      }                      
+
+                      // ----------------------------------------------------------
+                      // Determine weekend
+                      // Sunday + 2nd Saturday + 4th Saturday
+                      // ----------------------------------------------------------
+                      final bool isWeekend =
+                          controller.weekendDays.contains(date.weekday) ||
+                          _isSecondOrFourthSaturday(date);
+
+                      // ----------------------------------------------------------
+                      // Determine holiday
+                      // ----------------------------------------------------------
+                      final bool isHoliday = controller.isShift
+                          ? false
+                          : controller.holidays.any(
+                              (holiday) =>
+                                  holiday.year == date.year &&
+                                  holiday.month == date.month &&
+                                  holiday.day == date.day,
+                            );
+
+                      // ----------------------------------------------------------
+                      // Attendance status
+                      // ----------------------------------------------------------
+                      final String attendanceStatus =
+                          attendance.attendance.trim().toUpperCase();
+
+                      final bool isPresent = attendanceStatus == 'P';
+                      final bool isAbsent = attendanceStatus == 'A';
+                      final bool isLeave = attendanceStatus == 'L';
+
+                      Color color;
+                      Border? border;
+
+                      // ----------------------------------------------------------
+                      // PRESENT ON HOLIDAY / WEEKEND
+                      // ----------------------------------------------------------
+                      if ((isHoliday || isWeekend) && isPresent) {
+                        color = Colors.green;
+
+                        border = Border.all(
+                          color: Colors.orange,
+                          width: 3,
+                        );
+                      }
+
+                      // ----------------------------------------------------------
+                      // HOLIDAY
+                      // ----------------------------------------------------------
+                      else if (isHoliday) {
+                        color = Colors.orange;
+                      }
+
+                      // ----------------------------------------------------------
+                      // WEEKEND
+                      // ----------------------------------------------------------
+                      else if (isWeekend) {
+                        color = Colors.purple;
+                      }
+
+                      // ----------------------------------------------------------
+                      // NORMAL PRESENT
+                      // ----------------------------------------------------------
+                      else if (isPresent) {
+                        color = Colors.green;
+                      }
+
+                      // ----------------------------------------------------------
+                      // ABSENT
+                      // ----------------------------------------------------------
+                      else if (isAbsent) {
+                        color = Colors.red;
+                      }
+
+                      // ----------------------------------------------------------
+                      // LEAVE
+                      // ----------------------------------------------------------
+                      else if (isLeave) {
+                        color = Colors.blue;
+                      }
+
+                      // ----------------------------------------------------------
+                      // DEFAULT
+                      // ----------------------------------------------------------
+                      else {
+                        color = Colors.grey;
+                      }
+
+                      // return Container(
+                      //   margin: const EdgeInsets.all(4.0),
+                      //   decoration: BoxDecoration(
+                      //     color: color,
+                      //     shape: BoxShape.circle,
+                      //     border: border,
+                      //   ),
+                      //   alignment: Alignment.center,
+                      //   child: Text(
+                      //     date.day.toString(),
+                      //     style: const TextStyle(
+                      //       color: Colors.white,
+                      //     ),
+                      //   ),
+                      // );
+                      return Tooltip(
+                        message:
+                            'In Time: ${attendance.inTime ?? "N/A"}\n'
+                            'Out Time: ${attendance.outTime ?? "N/A"}\n'
+                            'Working Hours: ${attendance.workingHour ?? "N/A"}\n'
+                            'Remarks: ${attendance.remarks ?? "N/A"}\n'
+                            'Admin Status: ${attendance.status}',
+                        child: Container(
+                          margin: const EdgeInsets.all(4.0),
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                            border: border,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            date.day.toString(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      );                  
+                    },
+
+
+                    // ==========================================================
+                    // NORMAL DAYS
+                    // ==========================================================
                     defaultBuilder: (context, date, events) {
-                      bool isWeekend =
-                          controller.weekendDays.contains(date.weekday);
 
-                      // PLog.info("week day: ${date.weekday}, controller weekend days: ${controller.weekendDays}");
+                      final bool isWeekend =
+                          controller.weekendDays.contains(date.weekday) ||
+                          _isSecondOrFourthSaturday(date);
 
-                      bool isHoliday = controller.isShift
-                          ? false // No holidays if isShift is true
-                          : controller.holidays.any((holiday) =>
-                              holiday.year == date.year &&
-                              holiday.month == date.month &&
-                              holiday.day == date.day);
+                      final bool isHoliday = controller.isShift
+                          ? false
+                          : controller.holidays.any(
+                              (holiday) =>
+                                  holiday.year == date.year &&
+                                  holiday.month == date.month &&
+                                  holiday.day == date.day,
+                            );
 
                       Attendance attendance =
                           controller.attendanceList.firstWhere(
@@ -225,34 +459,77 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                         ),
                       );
 
+                      final String attendanceStatus =
+                          attendance.attendance.trim().toUpperCase();
+
+                      final bool isPresent = attendanceStatus == 'P';
+                      final bool isAbsent = attendanceStatus == 'A';
+                      final bool isLeave = attendanceStatus == 'L';
+
                       Color color;
-                      if (isHoliday) {
+                      Border? border;
+
+                      // ----------------------------------------------------------
+                      // PRESENT ON HOLIDAY / WEEKEND
+                      // ----------------------------------------------------------
+                      if ((isHoliday || isWeekend) && isPresent) {
+                        color = Colors.green;
+
+                        border = Border.all(
+                          color: Colors.orange,
+                          width: 3,
+                        );
+                      }
+
+                      // ----------------------------------------------------------
+                      // HOLIDAY
+                      // ----------------------------------------------------------
+                      else if (isHoliday) {
                         color = Colors.orange;
-                      } else if (isWeekend) {
+                      }
+
+                      // ----------------------------------------------------------
+                      // WEEKEND
+                      // ----------------------------------------------------------
+                      else if (isWeekend) {
                         color = Colors.purple;
-                      } else {
-                        switch (attendance.attendance) {
-                          case 'P':
-                            color = Colors.green;
-                            break;
-                          case 'A':
-                            color = Colors.red;
-                            break;
-                          case 'L':
-                            color = Colors.blue;
-                            break;
-                          default:
-                            color = Colors.grey;
-                        }
+                      }
+
+                      // ----------------------------------------------------------
+                      // NORMAL PRESENT
+                      // ----------------------------------------------------------
+                      else if (isPresent) {
+                        color = Colors.green;
+                      }
+
+                      // ----------------------------------------------------------
+                      // ABSENT
+                      // ----------------------------------------------------------
+                      else if (isAbsent) {
+                        color = Colors.red;
+                      }
+
+                      // ----------------------------------------------------------
+                      // LEAVE
+                      // ----------------------------------------------------------
+                      else if (isLeave) {
+                        color = Colors.blue;
+                      }
+
+                      // ----------------------------------------------------------
+                      // DEFAULT
+                      // ----------------------------------------------------------
+                      else {
+                        color = Colors.grey;
                       }
 
                       return GestureDetector(
                         onTap: () {},
                         child: Tooltip(
-                          message: 'In Time: ${attendance.inTime ?? "N/A"}\n'
+                          message:
+                              'In Time: ${attendance.inTime ?? "N/A"}\n'
                               'Out Time: ${attendance.outTime ?? "N/A"}\n'
                               'Working Hours: ${attendance.workingHour ?? "N/A"}\n'
-                              // 'Overtime Hours: ${attendance.overtime ?? "N/A"}\n'
                               'Remarks: ${attendance.remarks ?? "N/A"}\n'
                               'Admin Status: ${attendance.status}',
                           child: Container(
@@ -260,11 +537,13 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
                             decoration: BoxDecoration(
                               color: color,
                               shape: BoxShape.circle,
+                              border: border,
                             ),
-                            child: Center(
-                              child: Text(
-                                date.day.toString(),
-                                style: const TextStyle(color: Colors.white),
+                            alignment: Alignment.center,
+                            child: Text(
+                              date.day.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
                               ),
                             ),
                           ),
@@ -349,26 +628,83 @@ class _AttendanceScreenContentState extends State<_AttendanceScreenContent> {
     );
   }
 
-  String _getMonthName(int index) {
-    return Helper.getMonthName(index);
-  }
-
-  Widget _buildLegendItem(Color color, String label) {
+  Widget _buildPresentHolidayLegend() {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 12,
           height: 12,
           decoration: BoxDecoration(
-            color: color,
+            color: Colors.green,
             shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.orange,
+              width: 2,
+            ),
           ),
         ),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 12)),
+        const Text(
+          'Present in Holiday',
+          style: TextStyle(fontSize: 12),
+        ),
       ],
     );
   }
+
+  bool _isSecondOrFourthSaturday(DateTime date) {
+    // Saturday = 6 in Dart
+    if (date.weekday != DateTime.saturday) {
+      return false;
+    }
+
+    // Determine which Saturday of the month this is.
+    final saturdayNumber = ((date.day - 1) ~/ 7) + 1;
+
+    return saturdayNumber == 2 || saturdayNumber == 4;
+  }
+
+  String _getMonthName(int index) {
+    return Helper.getMonthName(index);
+  }
+
+  // Widget _buildLegendItem(Color color, String label) {
+  //   return Row(
+  //     children: [
+  //       Container(
+  //         width: 12,
+  //         height: 12,
+  //         decoration: BoxDecoration(
+  //           color: color,
+  //           shape: BoxShape.circle,
+  //         ),
+  //       ),
+  //       const SizedBox(width: 4),
+  //       Text(label, style: const TextStyle(fontSize: 12)),
+  //     ],
+  //   );
+  // }
+    Widget _buildLegendItem(Color color, String label) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12),
+          ),
+        ],
+      );
+    }
 
   Widget _buildAttendanceChart(AttendanceController controller) {
     return SizedBox(

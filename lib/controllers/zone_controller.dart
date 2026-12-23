@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:gmda_hr/common/common.dart';
 import 'package:gmda_hr/models/models.dart';
 import 'package:gmda_hr/services/services.dart';
+import 'package:gmda_hr/services/device_service.dart';
 import 'package:gmda_hr/screens/screens.dart';
 
 class ZoneController extends ChangeNotifier {
@@ -386,7 +387,7 @@ class ZoneController extends ChangeNotifier {
   //   return result ?? AttendanceResult.error('Image capture not successful');
   // }
 
-      Future<AttendanceResult> submitAttendance(BuildContext context) async {
+    Future<AttendanceResult> submitAttendance(BuildContext context) async {
     // need to check wifi also
     final info = NetworkInfo();
     
@@ -585,72 +586,329 @@ class ZoneController extends ChangeNotifier {
   //   }
   // }
 
-  Future<AttendanceResult> _sendAttendanceData(
-      String imagePath,
-      Position location,
-      String? imei,
-      String ssid,
-      String bssid,
-      int zoneId) async {
-    try {
-      FormData formData;
+  // Future<AttendanceResult> _sendAttendanceData(
+  //     String imagePath,
+  //     Position location,
+  //     String? imei,
+  //     String ssid,
+  //     String bssid,
+  //     int zoneId) async {
+  //   try {
+  //     FormData formData;
 
-      // Different handling for web and mobile platforms
-      if (kIsWeb) {
-        // For web, create FormData without file
-        formData = FormData.fromMap({
-          'latitude': location.latitude,
-          'longitude': location.longitude,
-          'imei': imei ?? '',
-          'ssid': ssid,
-          'bssid': bssid,
-          'zone_id': zoneId,
-          'timestamp': DateTime.now().toIso8601String(),
-        });
-      } else {
-        // For mobile, include the image file
-        formData = FormData.fromMap({
-          'image': await MultipartFile.fromFile(imagePath),
-          'latitude': location.latitude,
-          'longitude': location.longitude,
-          'imei': imei,
-          'ssid': ssid,
-          'bssid': bssid,
-          'zone_id': zoneId,
-          'timestamp': DateTime.now().toIso8601String(),
-        });
-      }
+  //     final String? deviceId = kIsWeb
+  //     ? null
+  //     : await DeviceService.getDeviceId();
+  //     // Different handling for web and mobile platforms
+  //     if (kIsWeb) {
+  //       // For web, create FormData without file
+  //       formData = FormData.fromMap({
+  //         'latitude': location.latitude,
+  //         'longitude': location.longitude,
+  //         'imei': imei ?? '',
+  //         'ssid': ssid,
+  //         'bssid': bssid,
+  //         'zone_id': zoneId,
+  //         'device_id': deviceId,
+  //         'is_web': kIsWeb ? 1 : 0,
+  //         'timestamp': DateTime.now().toIso8601String(),
+  //       });
+  //     } else {
+  //       // For mobile, include the image file
+  //       formData = FormData.fromMap({
+  //         'image': await MultipartFile.fromFile(imagePath),
+  //         'latitude': location.latitude,
+  //         'longitude': location.longitude,
+  //         'imei': imei,
+  //         'ssid': ssid,
+  //         'bssid': bssid,
+  //         'zone_id': zoneId,
+  //         'device_id': deviceId,
+  //         'is_web': kIsWeb ? 1 : 0,
+  //         'timestamp': DateTime.now().toIso8601String(),
+  //       });
+  //     }
 
-      final response = await ApiBaseHelper.postMultipart(
-        '${dotenv.env['LEAVE_APP']}${dotenv.env['SUBMIT_ATTENDANCE']}',
-        formData,
-      );
+  //     final response = await ApiBaseHelper.postMultipart(
+  //       '${dotenv.env['LEAVE_APP']}${dotenv.env['SUBMIT_ATTENDANCE']}',
+  //       formData,
+  //     );
 
-      if (response.statusCode == 200) {
-        return AttendanceResult.success();
-      } else {
-        return AttendanceResult.error(
-            'Failed to submit attendance: ${response.data}');
-      }
-    } on DioException catch (error) {
-      String errorMessage = 'Error sending attendance data';
-      switch (error.type) {
-        case DioExceptionType.connectionError:
-          errorMessage =
-              'Connection error. Please check your internet connection.';
-          break;
-        case DioExceptionType.badResponse:
-          errorMessage = 'Received invalid response from the server.';
-          break;
-        default:
-          errorMessage = 'An unexpected error occurred';
-      }
-      return AttendanceResult.error(errorMessage);
-    } catch (e) {
-      PLog.error(e.toString());
-      return AttendanceResult.error('Something went wrong!');
-    }
-  }
+  //     //print("Response Data: ${response.data}");
+
+  //     if (response.statusCode == 200) {
+  //       final int statusCode = response.data['status_code'] ?? 0;
+  //       final String message =
+  //           response.data['message'] ?? 'Unknown response';
+
+  //       if (statusCode == 1) {
+  //         return AttendanceResult.success(message);
+  //       } else {
+  //         return AttendanceResult.error(message);
+  //       }
+
+  //     } else {
+
+  //       return AttendanceResult.error(
+  //         'Failed to submit attendance: ${response.data}',
+  //       );
+
+  //     }
+  //     } on DioException catch (error) {
+  //       PLog.error('Dio Error Type: ${error.type}');
+  //       PLog.error('Dio Status Code: ${error.response?.statusCode}');
+  //       PLog.error('Dio Response: ${error.response?.data}');
+
+  //       String errorMessage = 'Error sending attendance data';
+
+  //       switch (error.type) {
+  //         case DioExceptionType.connectionError:
+  //           errorMessage =
+  //               'Connection error. Please check your internet connection.';
+  //           break;
+
+  //         case DioExceptionType.connectionTimeout:
+  //         case DioExceptionType.sendTimeout:
+  //         case DioExceptionType.receiveTimeout:
+  //           errorMessage =
+  //               'Request timed out. Please check your internet connection.';
+  //           break;
+
+  //         case DioExceptionType.badResponse:
+  //           final responseData = error.response?.data;
+
+  //           if (responseData is Map<String, dynamic>) {
+  //             errorMessage =
+  //                 responseData['message']?.toString() ??
+  //                 'Server returned an error.';
+  //           } else {
+  //             errorMessage = 'Server returned an error.';
+  //           }
+  //           break;
+
+  //         case DioExceptionType.cancel:
+  //           errorMessage = 'Attendance submission was cancelled.';
+  //           break;
+
+  //         default:
+  //           errorMessage = 'An unexpected error occurred.';
+  //       }
+
+  //       return AttendanceResult.error(errorMessage);
+  //     }
+
+  //   // } on DioException catch (error) {
+  //   //   String errorMessage = 'Error sending attendance data';
+  //   //   switch (error.type) {
+  //   //     case DioExceptionType.connectionError:
+  //   //       errorMessage =
+  //   //           'Connection error. Please check your internet connection.';
+  //   //       break;
+  //   //     case DioExceptionType.badResponse:
+  //   //       errorMessage = 'Received invalid response from the server.';
+  //   //       break;
+  //   //     default:
+  //   //       errorMessage = 'An unexpected error occurred';
+  //   //   }
+  //   //   return AttendanceResult.error(errorMessage);
+  //   // } catch (e) {
+  //   //   PLog.error(e.toString());
+  //   //   return AttendanceResult.error('Something went wrong!');
+  //   // }
+  // }
+
+      Future<AttendanceResult> _sendAttendanceData(
+          String imagePath,
+          Position location,
+          String? imei,
+          String ssid,
+          String bssid,
+          int zoneId) async {
+        try {
+          FormData formData;
+
+          // ============================================================
+          // GET DEVICE ID
+          // ============================================================
+
+          final String? deviceId = kIsWeb
+              ? null
+              : await DeviceService.getDeviceId();
+
+          PLog.info("Attendance Device ID: $deviceId");
+          PLog.info("Attendance Is Web: ${kIsWeb ? 1 : 0}");
+
+          // ============================================================
+          // WEB
+          // ============================================================
+
+          if (kIsWeb) {
+            formData = FormData.fromMap({
+              'latitude': location.latitude,
+              'longitude': location.longitude,
+              'imei': imei ?? '',
+              'ssid': ssid,
+              'bssid': bssid,
+              'zone_id': zoneId,
+
+              // Web does not require device validation
+              'device_id': null,
+              'is_web': 1,
+
+              'timestamp': DateTime.now().toIso8601String(),
+            });
+          }
+
+          // ============================================================
+          // MOBILE
+          // ============================================================
+
+          else {
+            formData = FormData.fromMap({
+              'image': await MultipartFile.fromFile(imagePath),
+              'latitude': location.latitude,
+              'longitude': location.longitude,
+              'imei': imei ?? '',
+              'ssid': ssid,
+              'bssid': bssid,
+              'zone_id': zoneId,
+
+              // Device ID used for attendance validation
+              'device_id': deviceId,
+              'is_web': 0,
+
+              'timestamp': DateTime.now().toIso8601String(),
+            });
+          }
+
+          // ============================================================
+          // LOG REQUEST
+          // ============================================================
+
+          PLog.info("========================================");
+          PLog.info("Submitting Attendance");
+          PLog.info("Device ID: $deviceId");
+          PLog.info("Is Web: ${kIsWeb ? 1 : 0}");
+          PLog.info("Zone ID: $zoneId");
+          PLog.info("========================================");
+
+          // ============================================================
+          // API CALL
+          // ============================================================
+
+          final response = await ApiBaseHelper.postMultipart(
+            '${dotenv.env['LEAVE_APP']}${dotenv.env['SUBMIT_ATTENDANCE']}',
+            formData,
+          );
+
+          // ============================================================
+          // SUCCESS RESPONSE - HTTP 200
+          // ============================================================
+
+          if (response.statusCode == 200) {
+            PLog.info("Attendance API Response: ${response.data}");
+
+            final dynamic responseData = response.data;
+
+            if (responseData is Map) {
+              final int statusCode =
+                  int.tryParse(
+                        responseData['status_code']?.toString() ?? '',
+                      ) ??
+                      0;
+
+              final String message =
+                  responseData['message']?.toString() ??
+                  'Unknown response';
+
+              PLog.info("Attendance Status Code: $statusCode");
+              PLog.info("Attendance Message: $message");
+
+              if (statusCode == 1) {
+                return AttendanceResult.success(message);
+              }
+
+              return AttendanceResult.error(message);
+            }
+
+            return AttendanceResult.error(
+              'Invalid response received from server.',
+            );
+          }
+
+          // ============================================================
+          // NON-200 RESPONSE
+          // ============================================================
+
+          return AttendanceResult.error(
+            'Server returned HTTP ${response.statusCode}.',
+          );
+        }
+
+        // ==============================================================
+        // DIO EXCEPTION
+        // ==============================================================
+
+        on DioException catch (error) {
+
+          PLog.error('DioException Type: ${error.type}');
+          PLog.error('DioException Message: ${error.message}');
+
+          final response = error.response;
+
+          if (response != null) {
+
+            PLog.error('HTTP Status: ${response.statusCode}');
+            PLog.error('Response Data: ${response.data}');
+
+            String message = 'Server returned an error.';
+
+            if (response.data is Map<String, dynamic>) {
+              message =
+                  response.data['message']?.toString() ??
+                  'Server returned an error.';
+            }
+
+            return AttendanceResult.error(message);
+          }
+
+          switch (error.type) {
+
+            case DioExceptionType.connectionError:
+              return AttendanceResult.error(
+                'Connection error. Please check your internet connection.',
+              );
+
+            case DioExceptionType.connectionTimeout:
+              return AttendanceResult.error(
+                'Connection timed out. Please try again.',
+              );
+
+            case DioExceptionType.sendTimeout:
+              return AttendanceResult.error(
+                'Request timed out while sending attendance.',
+              );
+
+            case DioExceptionType.receiveTimeout:
+              return AttendanceResult.error(
+                'Server response timed out. Please try again.',
+              );
+
+            default:
+              return AttendanceResult.error(
+                'Unable to connect to the server.',
+              );
+          }
+
+        } catch (e) {
+
+          PLog.error(e.toString());
+
+          return AttendanceResult.error(
+            'Something went wrong!',
+          );
+        }
+      }  
   /// Calculates the distance to the closest zone
   double? _calculateDistanceToClosestZone() {
     if (_currentLocation == null || _zones.isEmpty) return null;
@@ -703,13 +961,25 @@ class ZoneController extends ChangeNotifier {
   }
 }
 
+// class AttendanceResult {
+//   final bool success;
+//   final String message;
+
+//   AttendanceResult.success()
+//       : success = true,
+//         message = 'Attendance submitted successfully1111';
+
+//   AttendanceResult.error(this.message) : success = false;
+// }
+
 class AttendanceResult {
   final bool success;
   final String message;
+  final int statusCode;
 
-  AttendanceResult.success()
-      : success = true,
-        message = 'Attendance submitted successfully';
+  AttendanceResult.success(this.message, {this.statusCode = 1})
+      : success = true;
 
-  AttendanceResult.error(this.message) : success = false;
+  AttendanceResult.error(this.message, {this.statusCode = 0})
+      : success = false;
 }

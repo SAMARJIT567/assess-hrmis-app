@@ -12,6 +12,9 @@ class HomeController extends ChangeNotifier {
 
   ApiCallStatus get apiStatus => _apiStatus;
   User? get user => _user;
+  AttendanceTime? get attendanceTime => _attendanceTime;
+
+  AttendanceTime? _attendanceTime;
 
   /// Set the initial user for the home screen.
   ///
@@ -19,6 +22,7 @@ class HomeController extends ChangeNotifier {
   /// If the user is null, it will check the session and set the api status accordingly.
   ///
   void setInitialUser(User? initialUser) async {
+    await fetchAttendanceTime();
     if (initialUser != null) {
       _user = initialUser;
       _apiStatus = ApiCallStatus.success;
@@ -148,7 +152,34 @@ class HomeController extends ChangeNotifier {
       return LogoutResult.error(errorMessage);
     }
   }
+
+  Future<void> fetchAttendanceTime() async {
+    // await fetchAttendanceTime();
+    _attendanceTime = null; // No timer available
+    _apiStatus = ApiCallStatus.loading;
+    notifyListeners();
+
+    try {
+      final response = await ApiBaseHelper.get(
+        '${dotenv.env['LEAVE_APP']}${dotenv.env['FETCH_ATTENDANCE_TIME']}',
+      );
+
+      if (response.statusCode == 200) {
+        _attendanceTime = null; // No timer available
+        _attendanceTime = AttendanceTime.fromJson(response.data);
+        _apiStatus = ApiCallStatus.success;
+      } else {
+        _apiStatus = ApiCallStatus.error;
+      }
+    } catch (e) {
+      _apiStatus = ApiCallStatus.error;
+      PLog.error("Error fetching attendance: $e");
+    }
+    notifyListeners();
+  }
 }
+
+
 
 class LogoutResult {
   final bool success;

@@ -12,7 +12,7 @@ import 'ui/ui.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   ApiBaseHelper.setupDio();
 
@@ -71,7 +71,7 @@ class MainApp extends StatelessWidget {
           MaterialTheme materialTheme = MaterialTheme(textTheme);
 
           return MaterialApp(
-            title: 'GMDA HR',
+            title: 'ASSEB HR',
             debugShowCheckedModeBanner: false,
             theme: materialTheme.light().copyWith(
                   brightness: Brightness.light,

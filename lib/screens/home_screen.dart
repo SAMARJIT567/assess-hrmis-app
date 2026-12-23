@@ -175,38 +175,38 @@ class _HomeScreenContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 16),
-          Text(
-            'Employee Information',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 16),
-          UserInfoCard(
-            icon: Icons.badge_outlined,
-            title: 'Employee Code',
-            value: user.empCode,
-          ),
-          UserInfoCard(
-            icon: Icons.email_outlined,
-            title: 'Email',
-            value: user.email,
-          ),
-          const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () {
-                Helper.navigateWithFadeTransition(
-                  context,
-                  AppRoutes.profile,
-                  null,
-                );
-              },
-              child: const Text('View More'),
-            ),
-          ),
+          // const SizedBox(height: 16),
+          // Text(
+          //   'Employee Information',
+          //   style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          //         fontWeight: FontWeight.bold,
+          //       ),
+          // ),
+          // const SizedBox(height: 16),
+          // UserInfoCard(
+          //   icon: Icons.badge_outlined,
+          //   title: 'Employee Code',
+          //   value: user.empCode,
+          // ),
+          // UserInfoCard(
+          //   icon: Icons.email_outlined,
+          //   title: 'Email',
+          //   value: user.email,
+          // ),
+          // const SizedBox(height: 16),
+          // Align(
+          //   alignment: Alignment.centerRight,
+          //   child: TextButton(
+          //     onPressed: () {
+          //       Helper.navigateWithFadeTransition(
+          //         context,
+          //         AppRoutes.profile,
+          //         null,
+          //       );
+          //     },
+          //     child: const Text('View More'),
+          //   ),
+          // ),
           const SizedBox(height: 24),
           _buildQuickActions(context),
         ],
@@ -214,7 +214,57 @@ class _HomeScreenContent extends StatelessWidget {
     );
   }
 
+  bool _isWithinAllowedTimeFrame(BuildContext context)=> true; 
+  
+  //   final controller = context.read<HomeController>();
+    
+  //   final now = DateTime.now();
+  //   final currentHour = now.hour;
+  //   final currentMinute = now.minute;
+    
+  //   // Check morning time
+  //   final morningStart = controller.attendanceTime!.morning[0].startTime.split(':');
+  //   final morningEnd = controller.attendanceTime!.morning[0].endTime.split(':');
+    
+  //   // Check evening time
+  //   final eveningStart = controller.attendanceTime!.evening[0].startTime.split(':');
+  //   final eveningEnd = controller.attendanceTime!.evening[0].endTime.split(':');
+
+  //   bool isInMorningTime = _isTimeInRange(
+  //     currentHour,
+  //     currentMinute,
+  //     int.parse(morningStart[0]),
+  //     int.parse(morningStart[1]),
+  //     int.parse(morningEnd[0]),
+  //     int.parse(morningEnd[1]),
+  //   );
+
+  //   bool isInEveningTime = _isTimeInRange(
+  //     currentHour,
+  //     currentMinute,
+  //     int.parse(eveningStart[0]),
+  //     int.parse(eveningStart[1]),
+  //     int.parse(eveningEnd[0]),
+  //     int.parse(eveningEnd[1]),
+  //   );
+
+  //   return isInMorningTime || isInEveningTime;
+  // }
+
+  // bool _isTimeInRange(int currentHour, int currentMinute, int startHour, int startMinute, int endHour, int endMinute) {
+  //   final currentTimeInMinutes = currentHour * 60 + currentMinute;
+  //   final startTimeInMinutes = startHour * 60 + startMinute;
+  //   final endTimeInMinutes = endHour * 60 + endMinute;
+    
+  //   return currentTimeInMinutes >= startTimeInMinutes && 
+  //          currentTimeInMinutes <= endTimeInMinutes;
+  // }
+
+
   Widget _buildQuickActions(BuildContext context) {
+    final isZoneMapAvailable = _isWithinAllowedTimeFrame(context);
+    final controller = context.read<HomeController>();
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -230,7 +280,7 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3), // withValues(alpha: 0.3),
+              .withOpacity(0.3),
           child: ListTile(
             leading: Icon(
               Icons.event_available_outlined,
@@ -251,19 +301,42 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3), // withValues(alpha: 0.3),
-          child: ListTile(
-            leading: Icon(
-              Icons.location_on_outlined,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            title: const Text('Zone Map'),
-            subtitle: const Text('View your current location and zones'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Helper.navigateWithFadeTransition(
-              context,
-              AppRoutes.zoneMap,
-              null,
+              .withOpacity(0.3),
+          child: AbsorbPointer(
+            absorbing: !isZoneMapAvailable,
+            child: Tooltip(
+              message: isZoneMapAvailable 
+                  ? 'View your current location and zones'
+                  : 'Mark Attendance is only available between ${controller.attendanceTime?.morning[0].startTime} - ${controller.attendanceTime?.morning[0].endTime} and ${controller.attendanceTime?.evening[0].startTime} - ${controller.attendanceTime?.evening[0].endTime}',
+              child: ListTile(
+                leading: Icon(
+                  Icons.location_on_outlined,
+                  color: isZoneMapAvailable 
+                      ? Theme.of(context).colorScheme.primary 
+                      : Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
+                ),
+                title: Text(
+                  'Mark Attendance',
+                  style: TextStyle(
+                    color: isZoneMapAvailable 
+                        ? null 
+                        : Theme.of(context).colorScheme.onSurface.withOpacity(0.38),
+                  ),
+                ),
+                subtitle: Text(
+                  isZoneMapAvailable 
+                      ? 'View your current location and zones' 
+                      : 'Available ${controller.attendanceTime?.morning[0].startTime} - ${controller.attendanceTime?.morning[0].endTime} and ${controller.attendanceTime?.evening[0].startTime} - ${controller.attendanceTime?.evening[0].endTime}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: isZoneMapAvailable
+                    ? () => Helper.navigateWithFadeTransition(
+                          context,
+                          AppRoutes.zoneMap,
+                          null,
+                        )
+                    : null,
+              ),
             ),
           ),
         ),
@@ -272,14 +345,14 @@ class _HomeScreenContent extends StatelessWidget {
           color: Theme.of(context)
               .colorScheme
               .surfaceContainerHighest
-              .withOpacity(0.3), // withValues(alpha: 0.3),
+              .withOpacity(0.3),
           child: ListTile(
             leading: Icon(
               Icons.access_time_outlined,
               color: Theme.of(context).colorScheme.primary,
             ),
-            title: const Text('Attendance'),
-            subtitle: const Text('View your attendence data here.'),
+            title: const Text('View Attendance'),
+            subtitle: const Text('View your attendance data here.'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Helper.navigateWithFadeTransition(
               context,
@@ -288,6 +361,27 @@ class _HomeScreenContent extends StatelessWidget {
             ),
           ),
         ),
+      Card(
+          elevation: 0,
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withOpacity(0.3),
+          child: ListTile(
+            leading: Icon(
+              Icons.receipt_long_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: const Text('View Payslip'),
+            subtitle: const Text('View your Payslip data here.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Helper.navigateWithFadeTransition(
+              context,
+              AppRoutes.payslip,
+              null,
+            ),
+          ),
+        ),        
       ],
     );
   }

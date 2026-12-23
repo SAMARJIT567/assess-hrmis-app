@@ -74,12 +74,84 @@ class _LeaveScreenContent extends StatelessWidget {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: controller.leaveAvailability.length,
+                // itemBuilder: (context, index) {
+                //   final availability = controller.leaveAvailability[index];
+                //   final leaveType = controller.leaveTypes.firstWhere(
+                //       (type) => type.id == availability.leaveTypeId);
+                //   final availableCount =
+                //       availability.availableCount - availability.usedCount;
+
+                //   return Card(
+                //     margin: const EdgeInsets.only(right: 16),
+                //     child: ConstrainedBox(
+                //       constraints: const BoxConstraints(
+                //         minWidth: 180,
+                //         maxWidth: 180,
+                //         minHeight: 130,
+                //       ),
+                //       child: Padding(
+                //         padding: const EdgeInsets.symmetric(
+                //             horizontal: 12, vertical: 10),
+                //         child: Column(
+                //           crossAxisAlignment: CrossAxisAlignment.start,
+                //           mainAxisSize: MainAxisSize.min,
+                //           children: [
+                //             Text(
+                //               leaveType.name,
+                //               style: Theme.of(context)
+                //                   .textTheme
+                //                   .titleSmall
+                //                   ?.copyWith(
+                //                     fontWeight: FontWeight.w600,
+                //                   ),
+                //               maxLines: 2,
+                //               overflow: TextOverflow.ellipsis,
+                //             ),
+                //             const SizedBox(height: 8),
+                //             Column(
+                //               crossAxisAlignment: CrossAxisAlignment.start,
+                //               children: [
+                //                 Text(
+                //                   'Available: $availableCount',
+                //                   style: Theme.of(context)
+                //                       .textTheme
+                //                       .bodyMedium
+                //                       ?.copyWith(
+                //                         color: Theme.of(context)
+                //                             .colorScheme
+                //                             .primary,
+                //                         fontWeight: FontWeight.bold,
+                //                       ),
+                //                 ),
+                //                 Text(
+                //                   'Total: ${availability.availableCount}',
+                //                   style: Theme.of(context).textTheme.bodySmall,
+                //                 ),
+                //                 Text(
+                //                   'Used: ${availability.usedCount}',
+                //                   style: Theme.of(context)
+                //                       .textTheme
+                //                       .bodySmall
+                //                       ?.copyWith(
+                //                         color:
+                //                             Theme.of(context).colorScheme.error,
+                //                       ),
+                //                 ),
+                //               ],
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ),
+                //   );
+                // },
                 itemBuilder: (context, index) {
-                  final availability = controller.leaveAvailability[index];
-                  final leaveType = controller.leaveTypes.firstWhere(
-                      (type) => type.id == availability.leaveTypeId);
+                  final availability =
+                      controller.leaveAvailability[index];
+
                   final availableCount =
-                      availability.availableCount - availability.usedCount;
+                      availability.availableCount -
+                      availability.usedCount;
 
                   return Card(
                     margin: const EdgeInsets.only(right: 16),
@@ -91,13 +163,17 @@ class _LeaveScreenContent extends StatelessWidget {
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
+
                             Text(
-                              leaveType.name,
+                              availability.leaveTypeName,
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
@@ -107,44 +183,46 @@ class _LeaveScreenContent extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
+
                             const SizedBox(height: 8),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Available: $availableCount',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                                Text(
-                                  'Total: ${availability.availableCount}',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                                Text(
-                                  'Used: ${availability.usedCount}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color:
-                                            Theme.of(context).colorScheme.error,
-                                      ),
-                                ),
-                              ],
+
+                            Text(
+                              'Available: $availableCount',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+
+                            Text(
+                              'Total: ${availability.availableCount}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall,
+                            ),
+
+                            Text(
+                              'Used: ${availability.usedCount}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .error,
+                                  ),
                             ),
                           ],
                         ),
                       ),
                     ),
                   );
-                },
+                }               
               ),
             ),
         ],
@@ -183,8 +261,90 @@ class _LeaveScreenContent extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.all(16.0),
       itemCount: controller.leaves.length,
+      // itemBuilder: (context, index) {
+      //   final leave = controller.leaves[index];
+      //   return Card(
+      //     elevation: 0,
+      //     color: Theme.of(context)
+      //         .colorScheme
+      //         .surfaceContainerHighest
+      //         .withOpacity(0.3),
+      //     margin: const EdgeInsets.only(bottom: 16.0),
+      //     child: InkWell(
+      //       onTap: () => _showLeaveDetailsDialog(context, leave, controller),
+      //       child: Padding(
+      //         padding: const EdgeInsets.all(16.0),
+      //         child: Column(
+      //           crossAxisAlignment: CrossAxisAlignment.start,
+      //           children: [
+      //             Row(
+      //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      //               children: [
+      //                 Expanded(
+      //                   child: Text(
+      //                     controller.leaveTypes
+      //                         .firstWhere(
+      //                             (type) => type.id == leave.leaveTypeId)
+      //                         .name,
+      //                     style:
+      //                         Theme.of(context).textTheme.titleMedium?.copyWith(
+      //                               fontWeight: FontWeight.bold,
+      //                             ),
+      //                   ),
+      //                 ),
+      //                 Container(
+      //                   padding: const EdgeInsets.symmetric(
+      //                       horizontal: 8, vertical: 4),
+      //                   decoration: BoxDecoration(
+      //                     color: _getStatusColor(context, leave.status)
+      //                         .withOpacity(0.1), // withValues(alpha: 0.2),
+      //                     borderRadius: BorderRadius.circular(8),
+      //                     border: Border.all(
+      //                       color: _getStatusColor(context, leave.status),
+      //                       width: 1,
+      //                     ),
+      //                   ),
+      //                   child: Text(
+      //                     leave.status,
+      //                     style: Theme.of(context)
+      //                         .textTheme
+      //                         .bodySmall
+      //                         ?.copyWith(
+      //                           color: _getStatusColor(context, leave.status),
+      //                           fontWeight: FontWeight.bold,
+      //                         ),
+      //                   ),
+      //                 ),
+      //               ],
+      //             ),
+      //             const SizedBox(height: 8),
+      //             Text(
+      //               'From: ${leave.fromDate.toString().split(' ')[0]} To: ${leave.toDate.toString().split(' ')[0]}',
+      //               style: Theme.of(context).textTheme.bodyMedium,
+      //             ),
+      //             if (leave.reason.isNotEmpty) ...[
+      //               const SizedBox(height: 4),
+      //               Text(
+      //                 'Reason: ${leave.reason}',
+      //                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
+      //                       color:
+      //                           Theme.of(context).colorScheme.onSurfaceVariant,
+      //                     ),
+      //                 maxLines: 2,
+      //                 overflow: TextOverflow.ellipsis,
+      //               ),
+      //             ],
+      //           ],
+      //         ),
+      //       ),
+      //     ),
+      //   );
+      // },
       itemBuilder: (context, index) {
         final leave = controller.leaves[index];
+
+        final leaveTypeName = leave.leaveTypeName ?? 'Unknown Leave';
+
         return Card(
           elevation: 0,
           color: Theme.of(context)
@@ -193,7 +353,8 @@ class _LeaveScreenContent extends StatelessWidget {
               .withOpacity(0.3),
           margin: const EdgeInsets.only(bottom: 16.0),
           child: InkWell(
-            onTap: () => _showLeaveDetailsDialog(context, leave, controller),
+            onTap: () =>
+                _showLeaveDetailsDialog(context, leave, controller),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -204,25 +365,29 @@ class _LeaveScreenContent extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          controller.leaveTypes
-                              .firstWhere(
-                                  (type) => type.id == leave.leaveTypeId)
-                              .name,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          leaveTypeName,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                       ),
+
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: _getStatusColor(context, leave.status)
-                              .withOpacity(0.1),// withValues(alpha: 0.2),
+                          color: _getStatusColor(
+                                  context, leave.status)
+                              .withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: _getStatusColor(context, leave.status),
+                            color: _getStatusColor(
+                                context, leave.status),
                             width: 1,
                           ),
                         ),
@@ -232,25 +397,34 @@ class _LeaveScreenContent extends StatelessWidget {
                               .textTheme
                               .bodySmall
                               ?.copyWith(
-                                color: _getStatusColor(context, leave.status),
+                                color: _getStatusColor(
+                                    context, leave.status),
                                 fontWeight: FontWeight.bold,
                               ),
                         ),
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 8),
+
                   Text(
-                    'From: ${leave.fromDate.toString().split(' ')[0]} To: ${leave.toDate.toString().split(' ')[0]}',
+                    'From: ${leave.fromDate.toString().split(' ')[0]} '
+                    'To: ${leave.toDate.toString().split(' ')[0]}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
+
                   if (leave.reason.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       'Reason: ${leave.reason}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -261,7 +435,7 @@ class _LeaveScreenContent extends StatelessWidget {
             ),
           ),
         );
-      },
+      },   
     );
   }
 
@@ -274,7 +448,10 @@ class _LeaveScreenContent extends StatelessWidget {
       case 'submitted':
         return Theme.of(context).colorScheme.secondary;
       case 'cancelled':
-        return Theme.of(context).colorScheme.error.withOpacity(0.7); // withValues(alpha: 0.7);
+        return Theme.of(context)
+            .colorScheme
+            .error
+            .withOpacity(0.7); // withValues(alpha: 0.7);
       default:
         return Theme.of(context).colorScheme.primary;
     }
@@ -291,6 +468,8 @@ class _LeaveScreenContent extends StatelessWidget {
     final ValueNotifier<bool> isHalfDayNotifier = ValueNotifier<bool>(false);
     final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
     String? selectedLeaveType;
+
+    LeaveType? selectedLeaveTypeObject;
     String reason = '';
     String? attachmentPath;
 
@@ -358,7 +537,18 @@ class _LeaveScreenContent extends StatelessWidget {
                                 ),
                               );
                             }).toList(),
-                            onChanged: (value) => selectedLeaveType = value,
+                            //onChanged: (value) => selectedLeaveType = value,
+                            onChanged: (value) {
+                              selectedLeaveType = value;
+
+                              selectedLeaveTypeObject = controller.leaveTypes.firstWhere(
+                                (type) => type.id.toString() == value,
+                              );
+
+                              // Reset dates when leave type changes
+                              startDateNotifier.value = null;
+                              endDateNotifier.value = null;
+                            },
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -376,13 +566,29 @@ class _LeaveScreenContent extends StatelessWidget {
                               text: startDate?.toString().split(' ')[0] ?? '',
                             ),
                             onTap: () async {
-                              final date = await showDatePicker(
-                                context: context,
-                                initialDate: DateTime.now(),
-                                firstDate: DateTime.now(),
-                                lastDate: DateTime.now()
-                                    .add(const Duration(days: 365)),
-                              );
+                              // final date = await showDatePicker(
+                              //   context: context,
+                              //   initialDate: DateTime.now(),
+                              //   firstDate: DateTime.now(),
+                                
+                              //   lastDate: DateTime.now()
+                              //       .add(const Duration(days: 365)),
+                              // );
+                                final bool allowBackDate =
+                                    selectedLeaveTypeObject!.backDateEntry == "yes";
+
+                                final DateTime today = DateTime.now();
+                                final DateTime firstDayOfCurrentYear = DateTime(today.year, 1, 1);
+
+                                final date = await showDatePicker(
+                                  context: context,
+                                  initialDate: startDateNotifier.value ?? today,
+                                  firstDate: allowBackDate
+                                      ? firstDayOfCurrentYear
+                                      : today,
+                                  lastDate: today.add(const Duration(days: 365)),
+                                );
+
                               if (date != null) {
                                 startDateNotifier.value = date;
                                 if (endDateNotifier.value != null &&
@@ -424,69 +630,87 @@ class _LeaveScreenContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
 
-                        // Half Day Option
-                        ValueListenableBuilder<bool>(
-                          valueListenable: isHalfDayNotifier,
-                          builder: (context, isHalfDay, _) => Column(
+                        // ✅ Wrap the whole Half Day Option with API check
+                        if (controller.canTakeHalfLeave == true)
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Checkbox(
-                                    value: isHalfDay,
-                                    onChanged: (value) {
-                                      isHalfDayNotifier.value = value ?? false;
-                                      if (!value!) {
-                                        halfDayDateNotifier.value = null;
-                                      }
-                                    },
-                                  ),
-                                  const Text('Half Day'),
-                                ],
+                              const Text(
+                                "Half Day Option",
+                                style: TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.bold),
                               ),
-                              if (isHalfDay) ...[
-                                const SizedBox(height: 8),
-                                ValueListenableBuilder<DateTime?>(
-                                  valueListenable: halfDayDateNotifier,
-                                  builder: (context, halfDayDate, _) =>
-                                      TextFormField(
-                                    decoration: const InputDecoration(
-                                      labelText: 'Half Day Date',
-                                      border: OutlineInputBorder(),
+                              ValueListenableBuilder<bool>(
+                                valueListenable: isHalfDayNotifier,
+                                builder: (context, isHalfDay, _) => Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Checkbox(
+                                          value: isHalfDay,
+                                          onChanged: (value) {
+                                            isHalfDayNotifier.value =
+                                                value ?? false;
+                                            if (!value!) {
+                                              halfDayDateNotifier.value = null;
+                                            }
+                                          },
+                                        ),
+                                        const Text('Half Day'),
+                                      ],
                                     ),
-                                    readOnly: true,
-                                    controller: TextEditingController(
-                                      text: halfDayDate
-                                              ?.toString()
-                                              .split(' ')[0] ??
-                                          '',
-                                    ),
-                                    onTap: () async {
-                                      if (startDateNotifier.value != null &&
-                                          endDateNotifier.value != null) {
-                                        final date = await showDatePicker(
-                                          context: context,
-                                          initialDate: startDateNotifier.value!,
-                                          firstDate: startDateNotifier.value!,
-                                          lastDate: endDateNotifier.value!,
-                                        );
-                                        if (date != null) {
-                                          halfDayDateNotifier.value = date;
-                                        }
-                                      } else {
-                                        showCustomSnackBar(
-                                          context,
-                                          'Please select From Date and To Date first',
-                                          false,
-                                        );
-                                      }
-                                    },
-                                  ),
+                                    if (isHalfDay) ...[
+                                      const SizedBox(height: 8),
+                                      ValueListenableBuilder<DateTime?>(
+                                        valueListenable: halfDayDateNotifier,
+                                        builder: (context, halfDayDate, _) =>
+                                            TextFormField(
+                                          decoration: const InputDecoration(
+                                            labelText: 'Half Day Date',
+                                            border: OutlineInputBorder(),
+                                          ),
+                                          readOnly: true,
+                                          controller: TextEditingController(
+                                            text: halfDayDate
+                                                    ?.toString()
+                                                    .split(' ')[0] ??
+                                                '',
+                                          ),
+                                          onTap: () async {
+                                            if (startDateNotifier.value !=
+                                                    null &&
+                                                endDateNotifier.value != null) {
+                                              final date = await showDatePicker(
+                                                context: context,
+                                                initialDate:
+                                                    startDateNotifier.value!,
+                                                firstDate:
+                                                    startDateNotifier.value!,
+                                                lastDate:
+                                                    endDateNotifier.value!,
+                                              );
+                                              if (date != null) {
+                                                halfDayDateNotifier.value =
+                                                    date;
+                                              }
+                                            } else {
+                                              showCustomSnackBar(
+                                                context,
+                                                'Please select From Date and To Date first',
+                                                false,
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                              ],
+                              ),
                             ],
                           ),
-                        ),
+
                         const SizedBox(height: 16),
 
                         // Reason
@@ -595,6 +819,16 @@ class _LeaveScreenContent extends StatelessWidget {
 
   Future<void> _showLeaveDetailsDialog(
       BuildContext context, Leave leave, LeaveController controller) async {
+
+      // final matchingLeaveTypes = controller.leaveTypes
+      // .where((type) => type.id == leave.leaveTypeId)
+      // .toList();
+
+      // final leaveTypeName = matchingLeaveTypes.isNotEmpty
+      // ? matchingLeaveTypes.first.name
+      // : 'Unknown Leave';
+      final leaveTypeName = leave.leaveTypeName ?? 'Unknown Leave';
+
     await showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -625,8 +859,12 @@ class _LeaveScreenContent extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Text(
+                      //   'Leave Type: ${controller.leaveTypes.firstWhere((type) => type.id == leave.leaveTypeId).name}',
+                      //   style: Theme.of(context).textTheme.titleMedium,
+                      // ),
                       Text(
-                        'Leave Type: ${controller.leaveTypes.firstWhere((type) => type.id == leave.leaveTypeId).name}',
+                        'Leave Type: $leaveTypeName',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 16),
